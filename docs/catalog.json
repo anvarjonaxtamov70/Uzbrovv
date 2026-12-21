@@ -1,6 +1,6 @@
 {
  "car_id": null,
- "_generated_at": "2026-12-21T14:27:42Z",
+ "_generated_at": "2026-12-21T22:51:22Z",
  "banners": [
   {
    "id": 900001,
@@ -10,6 +10,19 @@
    "color_from": "#3a3f4b",
    "color_to": "#0c0d11",
    "photo_url": "https://i.ibb.co/n84FY8Cb/8270a62a8877.jpg",
+   "photo_external": true,
+   "video_url": null,
+   "video_external": true,
+   "has_media": true
+  },
+  {
+   "id": 900002,
+   "title": "BMW dizayn bi led",
+   "subtitle": "",
+   "tag": "",
+   "color_from": "#c1121f",
+   "color_to": "#101215",
+   "photo_url": "https://i.ibb.co/35wJ3DPt/4bc4a1c32e0d.jpg",
    "photo_external": true,
    "video_url": null,
    "video_external": true,
@@ -232,6 +245,31 @@
    "name": "BI-ledlar",
    "icon": "🔵",
    "products": [
+    {
+     "id": 900036,
+     "name": "BMW dizayn bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 1560000,
+     "old_price": 1700000,
+     "badge": "BMW",
+     "stock": 9,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "1 560 000 so'm",
+     "old_price_label": "1 700 000 so'm",
+     "photo_url": "https://i.ibb.co/5XJFN19G/5aa43ac372fa.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/5XJFN19G/5aa43ac372fa.jpg"
+     ]
+    },
     {
      "id": 900035,
      "name": "Bi led uchun maxsus ramka",
