@@ -4633,6 +4633,13 @@ window.ZimmerShop = (function () {
       if (S.view !== "studio") return;
       S.cfgCars = cars;
       renderStudioAdmin(ZimmerOffline.buildStudio(node));
+      const form = $("cfa-form");
+      ZimmerOffline.workerSupports("studio_catalog_v3").then(sup => {
+        if (form.isConnected && sup?.ok === false) {
+          form.querySelector(".cfx-hero").insertAdjacentHTML("beforeend",
+            "<span>Sinov rejimi · Hozir mavjud variantlarning nomi, narxi, tavsifi, faolligi va linza xususiyatlari saqlanadi. Yangi xizmatlar va ranglarni saqlash server yangilangach ochiladi.</span>");
+        }
+      }).catch(()=>{});
     } catch (err) {
       if (S.view === "studio") fail(err,openStudioAdmin);
     }
@@ -4806,9 +4813,8 @@ window.ZimmerShop = (function () {
     $("cfa-cancel").onclick = () => {
       if (form.allowLeave()) renderMenu();
     };
-    save.onclick = async () => {
-      if (S.busy) return;
-      const edits = {}, patches = new Map();
+    function readRows() {
+      const edits = {};
       for (const el of cards()) {
         const r = {group:group(el),price:0,sort:Object.keys(edits).length};
         for (const input of el.querySelectorAll("[data-f]")) {
@@ -4824,6 +4830,36 @@ window.ZimmerShop = (function () {
         }
         edits[el.dataset.id] = r;
       }
+      return edits;
+    }
+    // During rolling deployment, the old Worker can only edit legacy fields.
+    // Never drop unsupported changes or publish part of a new section.
+    const baseline = readRows();
+    async function saveLegacy(edits) {
+      const unsupported = Error("Yangi xizmat va ranglarni saqlash uchun Worker 2.6.0 kerak. O‘zgarishlar saqlanmadi.");
+      if (catalog.revision || !baseline || Object.keys(edits).length!==Object.keys(baseline).length) throw unsupported;
+      const changes = [];
+      for (const [id,row] of Object.entries(edits)) {
+        const old = baseline[id];
+        if (!old) throw unsupported;
+        const patch = {};
+        for (const key of Object.keys(row)) {
+          if (row[key]===old[key]) continue;
+          if (!Object.hasOwn(ZimmerOffline.STUDIO_DEFAULTS,id) ||
+            !["price","name","is_active","size","kelvin","lumen","badge","warranty","description"].includes(key)) throw unsupported;
+          patch[key]=row[key];
+        }
+        if (Object.keys(patch).length) changes.push([id,patch]);
+      }
+      for (const [id,patch] of changes) {
+        await fb().patch(CFG_P+"/"+id,{...patch,updatedAt:Date.now()});
+        Object.assign(baseline[id],patch);
+      }
+    }
+    save.onclick = async () => {
+      if (S.busy) return;
+      const edits = readRows(), patches = new Map();
+      if (!edits) return;
       for (const input of form.querySelectorAll("[data-car]")) {
         const {car:key,f} = input.dataset;
         const v = Number(input.value.replaceAll(" ","")) || null;
@@ -4839,9 +4875,11 @@ window.ZimmerShop = (function () {
       let saved = false;
       try {
         const sup = await ZimmerOffline.workerSupports("studio_catalog_v3");
-        if (sup && !sup.ok) throw Error("Cloudflare Worker yangilanishi kerak");
-        const res = await fb().saveStudio({revision:catalog.revision,rows:edits});
-        catalog.revision = res.revision;
+        if (sup?.ok === false) await saveLegacy(edits);
+        else {
+          const res = await fb().saveStudio({revision:catalog.revision,rows:edits});
+          catalog.revision = res.revision;
+        }
         saved = true;
         if (app().state) app().state.studio = null;
         for (const [key,patch] of patches) {
