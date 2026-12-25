@@ -1,0 +1,1282 @@
+{
+ "car_id": null,
+ "_generated_at": "2026-12-25T13:11:39Z",
+ "banners": [
+  {
+   "id": 900001,
+   "title": "Uzbrov",
+   "subtitle": "",
+   "tag": "",
+   "color_from": "#3a3f4b",
+   "color_to": "#0c0d11",
+   "photo_url": "https://i.ibb.co/n84FY8Cb/8270a62a8877.jpg",
+   "photo_external": true,
+   "video_url": null,
+   "video_external": true,
+   "has_media": true
+  },
+  {
+   "id": 900002,
+   "title": "BMW dizayn bi led",
+   "subtitle": "",
+   "tag": "",
+   "color_from": "#c1121f",
+   "color_to": "#101215",
+   "photo_url": "https://i.ibb.co/35wJ3DPt/4bc4a1c32e0d.jpg",
+   "photo_external": true,
+   "video_url": null,
+   "video_external": true,
+   "has_media": true
+  }
+ ],
+ "stories": [
+  {
+   "key": "aksiyalar",
+   "title": "Aksiyalar",
+   "emoji": "🔥",
+   "color_from": "#ff2d3a",
+   "color_to": "#6d0a10",
+   "count": 1,
+   "items": [
+    {
+     "id": 900007,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "🔥",
+     "color_from": "#34c77b",
+     "color_to": "#0f3d27",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835689518
+    }
+   ]
+  },
+  {
+   "key": "bugun",
+   "title": "Bugun",
+   "emoji": "⚡️",
+   "color_from": "#ff6b3d",
+   "color_to": "#3a0f00",
+   "count": 1,
+   "items": [
+    {
+     "id": 900012,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "⚡️",
+     "color_from": "#5ad69a",
+     "color_to": "#123524",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835818657
+    }
+   ]
+  },
+  {
+   "key": "mijozlar",
+   "title": "Mijozlar",
+   "emoji": "💬",
+   "color_from": "#e01020",
+   "color_to": "#2a0006",
+   "count": 1,
+   "items": [
+    {
+     "id": 900013,
+     "heading": "Mijoz fikrlari",
+     "title": "Mijoz fikrlari",
+     "body": "Jizaxtlik akamizga. Nexia 2. Uchun tayor fara yasab yuborgandik",
+     "emoji": "💬",
+     "color_from": "#2fb4a0",
+     "color_to": "#0c2f2a",
+     "photo_url": null,
+     "photo_external": false,
+     "video_url": null,
+     "video_external": true,
+     "has_media": false,
+     "link": null,
+     "createdAt": 1793215282102
+    }
+   ]
+  },
+  {
+   "key": "natijalar",
+   "title": "Natijalar",
+   "emoji": "🏆",
+   "color_from": "#ff4b3e",
+   "color_to": "#1a0508",
+   "count": 1,
+   "items": [
+    {
+     "id": 900006,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "🏆",
+     "color_from": "#7edca8",
+     "color_to": "#133325",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835546538
+    }
+   ]
+  },
+  {
+   "key": "kafolat",
+   "title": "Kafolat",
+   "emoji": "🛡",
+   "color_from": "#c1121f",
+   "color_to": "#101215",
+   "count": 1,
+   "items": [
+    {
+     "id": 900008,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "🛡",
+     "color_from": "#239a5c",
+     "color_to": "#0e1f17",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835718980
+    }
+   ]
+  },
+  {
+   "key": "lokatsiya",
+   "title": "Manzil",
+   "emoji": "📍",
+   "color_from": "#ff8f3d",
+   "color_to": "#2b1200",
+   "count": 1,
+   "items": [
+    {
+     "id": 900009,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "📍",
+     "color_from": "#4cd68f",
+     "color_to": "#10301f",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835744368
+    }
+   ]
+  },
+  {
+   "key": "tolov",
+   "title": "To'lov",
+   "emoji": "💳",
+   "color_from": "#ff2d55",
+   "color_to": "#25040c",
+   "count": 1,
+   "items": [
+    {
+     "id": 900010,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "💳",
+     "color_from": "#3ccf9a",
+     "color_to": "#0c2c22",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835762084
+    }
+   ]
+  },
+  {
+   "key": "aloqa",
+   "title": "Aloqa",
+   "emoji": "📞",
+   "color_from": "#ff5f6d",
+   "color_to": "#20060a",
+   "count": 1,
+   "items": [
+    {
+     "id": 900011,
+     "heading": "Uzbrovv",
+     "title": "Uzbrovv",
+     "body": "",
+     "emoji": "📞",
+     "color_from": "#6fe0b0",
+     "color_to": "#113126",
+     "photo_url": "https://i.ibb.co/xq9PV2tv/d5f686911a06.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "link": null,
+     "createdAt": 1792835782808
+    }
+   ]
+  }
+ ],
+ "catalog": [
+  {
+   "id": 1,
+   "name": "BI-ledlar",
+   "icon": "🔵",
+   "products": [
+    {
+     "id": 900043,
+     "name": "RGB 5D maska",
+     "description": "🔧 O'rnatish xizmati mavjud.",
+     "price": 300000,
+     "old_price": 350000,
+     "badge": "[]",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "300 000 so'm",
+     "old_price_label": "350 000 so'm",
+     "photo_url": "https://i.ibb.co/whsCVsv1/52c7f3ac7872.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/whsCVsv1/52c7f3ac7872.jpg",
+      "https://i.ibb.co/BHNW5zHB/0e482d228349.jpg"
+     ]
+    },
+    {
+     "id": 900042,
+     "name": "Maska  nikkil qora",
+     "description": "🔧 O'rnatish xizmati mavjud.",
+     "price": 100000,
+     "old_price": 150000,
+     "badge": "2t",
+     "stock": 20,
+     "car_id": null,
+     "product_type": "razmerli",
+     "sizes": [
+      {
+       "size": "Qora 3dyum",
+       "stock": 10
+      },
+      {
+       "size": "Nikkil 3 dyum",
+       "stock": 10
+      }
+     ],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "100 000 so'm",
+     "old_price_label": "150 000 so'm",
+     "photo_url": "https://i.ibb.co/ynv5tWpR/240ad933627a.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/ynv5tWpR/240ad933627a.jpg",
+      "https://i.ibb.co/k6H6xrY8/3724bd9470c0.jpg"
+     ]
+    },
+    {
+     "id": 900041,
+     "name": "Luchi  1 bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 700000,
+     "old_price": 850000,
+     "badge": "Yangi",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "700 000 so'm",
+     "old_price_label": "850 000 so'm",
+     "photo_url": "https://i.ibb.co/7JzRtgjR/2f9054fc4f07.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/7JzRtgjR/2f9054fc4f07.jpg"
+     ]
+    },
+    {
+     "id": 900040,
+     "name": "RGB 5D maska.",
+     "description": "🔧 O'rnatish xizmati mavjud.",
+     "price": 300000,
+     "old_price": 350000,
+     "badge": "Kolsa",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "razmerli",
+     "sizes": [
+      {
+       "size": "3dyum",
+       "stock": 10
+      }
+     ],
+     "warranty": null,
+     "car_names": [
+      "Damas",
+      "Labo",
+      "Tico",
+      "Matiz",
+      "Spark",
+      "Spark 2",
+      "Ravon R2",
+      "Nexia 1",
+      "Nexia 2",
+      "Nexia 3",
+      "Ravon R3",
+      "Espero",
+      "Nubira",
+      "Lacetti",
+      "Cobalt",
+      "Aveo",
+      "Ravon R4",
+      "Malibu",
+      "Lasseti",
+      "Kobalt",
+      "Orlando"
+     ],
+     "car_name": "Damas",
+     "price_label": "300 000 so'm",
+     "old_price_label": "350 000 so'm",
+     "photo_url": "https://i.ibb.co/6hkT3YN/97169b137c2b.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/6hkT3YN/97169b137c2b.jpg"
+     ]
+    },
+    {
+     "id": 900039,
+     "name": "Luchi premium 2 ta lazerli bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 1200000,
+     "old_price": 1360000,
+     "badge": "Lc3 mini",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "1 200 000 so'm",
+     "old_price_label": "1 360 000 so'm",
+     "photo_url": "https://i.ibb.co/vxFFQHyh/0c7d15d4c952.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/vxFFQHyh/0c7d15d4c952.jpg"
+     ]
+    },
+    {
+     "id": 900038,
+     "name": "Luchi premium 1 ta lazerli bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 1100000,
+     "old_price": 1300000,
+     "badge": "Premium",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "1 100 000 so'm",
+     "old_price_label": "1 300 000 so'm",
+     "photo_url": "https://i.ibb.co/wFSz1yTx/2c6d9f374b1c.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/wFSz1yTx/2c6d9f374b1c.jpg"
+     ]
+    },
+    {
+     "id": 900037,
+     "name": "Luchi premium 2 ta lazerli bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 1200000,
+     "old_price": 1360000,
+     "badge": "Premium",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "1 200 000 so'm",
+     "old_price_label": "1 360 000 so'm",
+     "photo_url": "https://i.ibb.co/qYDS26xK/361f33ddf340.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/qYDS26xK/361f33ddf340.jpg"
+     ]
+    },
+    {
+     "id": 900036,
+     "name": "BMW dizayn bi led",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.\n💡 Yorug'lik harorati 5500K — kunduzgi oq nur.",
+     "price": 1560000,
+     "old_price": 1700000,
+     "badge": "BMW",
+     "stock": 9,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "1 560 000 so'm",
+     "old_price_label": "1 700 000 so'm",
+     "photo_url": "https://i.ibb.co/5XJFN19G/5aa43ac372fa.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/5XJFN19G/5aa43ac372fa.jpg"
+     ]
+    },
+    {
+     "id": 900035,
+     "name": "Bi led uchun maxsus ramka",
+     "description": "Bi led uchun maxsus ramka",
+     "price": 60000,
+     "old_price": 70000,
+     "badge": "2t",
+     "stock": 50,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [
+      "Damas",
+      "Labo",
+      "Tico",
+      "Matiz",
+      "Spark",
+      "Spark 2",
+      "Ravon R2",
+      "Nexia 1",
+      "Nexia 3",
+      "Ravon R3",
+      "Espero",
+      "Nubira",
+      "Leganza",
+      "Magnus",
+      "Lacetti",
+      "Gentra",
+      "Aveo",
+      "Cobalt",
+      "Ravon R4",
+      "Onix",
+      "Malibu",
+      "Orlando",
+      "Tracker",
+      "Tracker 2",
+      "Kobalt",
+      "Lasseti"
+     ],
+     "car_name": "Damas",
+     "price_label": "60 000 so'm",
+     "old_price_label": "70 000 so'm",
+     "photo_url": "https://i.ibb.co/d48pWVjh/9142d45187a7.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/d48pWVjh/9142d45187a7.jpg"
+     ]
+    },
+    {
+     "id": 900034,
+     "name": "Damas 2  osman fara oyna",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 150000,
+     "old_price": 180000,
+     "badge": "Damas 2",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [
+      "Damas"
+     ],
+     "car_name": "Damas",
+     "price_label": "150 000 so'm",
+     "old_price_label": "180 000 so'm",
+     "photo_url": "https://i.ibb.co/zhwq5gMp/1facee56804f.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/zhwq5gMp/1facee56804f.jpg"
+     ]
+    },
+    {
+     "id": 900033,
+     "name": "Nexia 3. Osman fara oyna",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 250000,
+     "old_price": 270000,
+     "badge": "Nexia 3",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [
+      "Nexia 3"
+     ],
+     "car_name": "Nexia 3",
+     "price_label": "250 000 so'm",
+     "old_price_label": "270 000 so'm",
+     "photo_url": "https://i.ibb.co/35gcDsVL/a90ea209baca.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/35gcDsVL/a90ea209baca.jpg"
+     ]
+    },
+    {
+     "id": 900032,
+     "name": "Nexia 2. Osman fara oyna",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 160000,
+     "old_price": 190000,
+     "badge": "Nexia 2",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [
+      "Nexia 2"
+     ],
+     "car_name": "Nexia 2",
+     "price_label": "160 000 so'm",
+     "old_price_label": "190 000 so'm",
+     "photo_url": "https://i.ibb.co/5WVBtjWw/a3b31c4b3bd0.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/5WVBtjWw/a3b31c4b3bd0.jpg"
+     ]
+    },
+    {
+     "id": 900030,
+     "name": "Kobalt Osman fara oyna",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🔧 O'rnatish xizmati mavjud.\n🛡 1 yil kafolat beriladi.",
+     "price": 260000,
+     "old_price": 280000,
+     "badge": "Kobalt",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [
+      "Cobalt"
+     ],
+     "car_name": "Cobalt",
+     "price_label": "260 000 so'm",
+     "old_price_label": "280 000 so'm",
+     "photo_url": "https://i.ibb.co/9m8Fnmhw/b79000958722.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/9m8Fnmhw/b79000958722.jpg"
+     ]
+    },
+    {
+     "id": 18,
+     "name": "RGB maska .transformerrr",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.",
+     "price": 300000,
+     "old_price": 350000,
+     "badge": "Transformer",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "300 000 so'm",
+     "old_price_label": "350 000 so'm",
+     "photo_url": "https://i.ibb.co/zT7PRcSW/3c27afaee4fd.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/zT7PRcSW/3c27afaee4fd.jpg",
+      "https://i.ibb.co/YFSnkKrh/575c95a0f615.jpg"
+     ]
+    },
+    {
+     "id": 15,
+     "name": "Zemmer r60 max",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 520000,
+     "old_price": 600000,
+     "badge": "R60",
+     "stock": 9,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "520 000 so'm",
+     "old_price_label": "600 000 so'm",
+     "photo_url": "https://i.ibb.co/7d8JvJHD/6e09df73bbc5.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/7d8JvJHD/6e09df73bbc5.jpg"
+     ]
+    },
+    {
+     "id": 14,
+     "name": "Zimmer r70 max",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 580000,
+     "old_price": 650000,
+     "badge": "R70",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "580 000 so'm",
+     "old_price_label": "650 000 so'm",
+     "photo_url": "https://i.ibb.co/rrDFqD2/eb28a23b47f4.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/rrDFqD2/eb28a23b47f4.jpg"
+     ]
+    },
+    {
+     "id": 11,
+     "name": "RGB maska. BMW dizaynda",
+     "description": null,
+     "price": 300000,
+     "old_price": 320000,
+     "badge": "Bmw dizayn",
+     "stock": 9,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "300 000 so'm",
+     "old_price_label": "320 000 so'm",
+     "photo_url": "https://i.ibb.co/vCctwdkp/cd9fd252d754.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/vCctwdkp/cd9fd252d754.jpg",
+      "https://i.ibb.co/dJgrqsjx/bc791c19c86d.jpg"
+     ]
+    },
+    {
+     "id": 10,
+     "name": "Zimmer r80",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🔧 O'rnatish xizmati mavjud.",
+     "price": 620000,
+     "old_price": 850000,
+     "badge": null,
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "620 000 so'm",
+     "old_price_label": "850 000 so'm",
+     "photo_url": "https://i.ibb.co/zh8mPjvW/b57e358ffc23.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/zh8mPjvW/b57e358ffc23.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Lampalar",
+   "icon": "💡",
+   "products": [
+    {
+     "id": 900019,
+     "name": "Zimmer E8 pro",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.",
+     "price": 80000,
+     "old_price": 95000,
+     "badge": null,
+     "stock": 50,
+     "car_id": null,
+     "product_type": "razmerli",
+     "sizes": [
+      {
+       "size": "H1",
+       "stock": 10
+      },
+      {
+       "size": "H3",
+       "stock": 10
+      },
+      {
+       "size": "H4",
+       "stock": 10
+      },
+      {
+       "size": "H7",
+       "stock": 10
+      },
+      {
+       "size": "H11",
+       "stock": 10
+      }
+     ],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "80 000 so'm",
+     "old_price_label": "95 000 so'm",
+     "photo_url": "https://i.ibb.co/6Rb79MFT/377dff47be40.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/6Rb79MFT/377dff47be40.jpg"
+     ]
+    },
+    {
+     "id": 900018,
+     "name": "Zimmer V7 Max",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.",
+     "price": 200000,
+     "old_price": 240000,
+     "badge": null,
+     "stock": 9,
+     "car_id": null,
+     "product_type": "razmerli",
+     "sizes": [
+      {
+       "size": "H4",
+       "stock": 9
+      }
+     ],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "200 000 so'm",
+     "old_price_label": "240 000 so'm",
+     "photo_url": "https://i.ibb.co/7xcJ5cRn/3b074ee7742f.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/7xcJ5cRn/3b074ee7742f.jpg"
+     ]
+    },
+    {
+     "id": 900017,
+     "name": "Zimmer A120max",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.\n🚚 Samarqand bo'ylab yetkazib berish mavjud.",
+     "price": 250000,
+     "old_price": 280000,
+     "badge": "Sariq",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "razmerli",
+     "sizes": [
+      {
+       "size": "H4",
+       "stock": 10
+      }
+     ],
+     "warranty": "1 yil",
+     "car_names": [],
+     "car_name": null,
+     "price_label": "250 000 so'm",
+     "old_price_label": "280 000 so'm",
+     "photo_url": "https://i.ibb.co/jP9RG29j/bdeb34994551.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/jP9RG29j/bdeb34994551.jpg"
+     ]
+    },
+    {
+     "id": 13,
+     "name": "Zimmer. E300",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.\n🛡 1 yil kafolat beriladi.",
+     "price": 350000,
+     "old_price": 400000,
+     "badge": "H7",
+     "stock": 10,
+     "car_id": 9,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [
+      "Nexia 2"
+     ],
+     "car_name": "Nexia 2",
+     "price_label": "350 000 so'm",
+     "old_price_label": "400 000 so'm",
+     "photo_url": "https://i.ibb.co/d4SN7x0V/e97389a3d21b.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/d4SN7x0V/e97389a3d21b.jpg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Aksesuarlar",
+   "icon": "🧰",
+   "products": [
+    {
+     "id": 19,
+     "name": "Fara uchun maxsus lentali germetika",
+     "description": null,
+     "price": 50000,
+     "old_price": 60000,
+     "badge": null,
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "50 000 so'm",
+     "old_price_label": "60 000 so'm",
+     "photo_url": "https://i.ibb.co/wZXhNJ3V/0175af57bd6f.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/wZXhNJ3V/0175af57bd6f.jpg"
+     ]
+    },
+    {
+     "id": 17,
+     "name": "Masska bi led.",
+     "description": "✅ Original mahsulot, sifat kafolatlanadi.",
+     "price": 85000,
+     "old_price": 95000,
+     "badge": "Black",
+     "stock": 10,
+     "car_id": null,
+     "product_type": "oddiy",
+     "sizes": [],
+     "warranty": null,
+     "car_names": [],
+     "car_name": null,
+     "price_label": "85 000 so'm",
+     "old_price_label": "95 000 so'm",
+     "photo_url": "https://i.ibb.co/fYnW0Nnw/fe5a4c78ea1d.jpg",
+     "photo_external": true,
+     "video_url": null,
+     "video_external": true,
+     "has_media": true,
+     "images": [
+      "https://i.ibb.co/fYnW0Nnw/fe5a4c78ea1d.jpg"
+     ]
+    }
+   ]
+  }
+ ],
+ "favorite_ids": [],
+ "cars": [
+  {
+   "id": 1,
+   "name": "Damas",
+   "years": "1996 – hozir",
+   "note": "Chevrolet / Daewoo Damas",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 18,
+   "name": "Gentra",
+   "years": "2013 – 2024",
+   "note": "Chevrolet / Ravon Gentra",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 2,
+   "name": "Labo",
+   "years": "1996 – hozir",
+   "note": "Chevrolet / Daewoo Labo",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 9,
+   "name": "Nexia 2",
+   "years": "2008 – 2016",
+   "note": "Daewoo Nexia 2 (DOHC / SOHC)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 3,
+   "name": "Tico",
+   "years": "1996 – 2001",
+   "note": "Daewoo Tico",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 36,
+   "name": "Kobalt",
+   "years": "2013 2026",
+   "note": "Chevrolet. Ravon",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 4,
+   "name": "Matiz",
+   "years": "2001 – 2015",
+   "note": "Daewoo / Chevrolet Matiz",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 37,
+   "name": "Lasseti",
+   "years": "2006 2013",
+   "note": "Chevrolet daewoo",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 5,
+   "name": "Spark",
+   "years": "2011 – 2015",
+   "note": "Chevrolet Spark (M300)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 6,
+   "name": "Spark 2",
+   "years": "2016 – 2022",
+   "note": "Chevrolet Spark (M400)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 7,
+   "name": "Ravon R2",
+   "years": "2016 – 2018",
+   "note": "Ravon R2 (Spark)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 8,
+   "name": "Nexia 1",
+   "years": "1996 – 2008",
+   "note": "Daewoo Nexia (SOHC / DOHC)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 10,
+   "name": "Nexia 3",
+   "years": "2016 – hozir",
+   "note": "Ravon Nexia R3 / Nexia 3",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 11,
+   "name": "Ravon R3",
+   "years": "2016 – 2018",
+   "note": "Ravon R3 (Nexia)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 12,
+   "name": "Espero",
+   "years": "1995 – 1999",
+   "note": "Daewoo Espero",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 13,
+   "name": "Nubira",
+   "years": "1999 – 2003",
+   "note": "Daewoo Nubira",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 14,
+   "name": "Leganza",
+   "years": "1997 – 2002",
+   "note": "Daewoo Leganza",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 15,
+   "name": "Magnus",
+   "years": "2003 – 2007",
+   "note": "Daewoo Magnus / Evanda",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 16,
+   "name": "Epica",
+   "years": "2007 – 2011",
+   "note": "Chevrolet Epica",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 17,
+   "name": "Lacetti",
+   "years": "2004 – 2018",
+   "note": "Chevrolet Lacetti",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 19,
+   "name": "Aveo",
+   "years": "2011 – 2015",
+   "note": "Chevrolet Aveo",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 20,
+   "name": "Cobalt",
+   "years": "2013 – hozir",
+   "note": "Chevrolet / Ravon Cobalt",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 21,
+   "name": "Ravon R4",
+   "years": "2016 – 2020",
+   "note": "Ravon R4 (Cobalt)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 22,
+   "name": "Onix",
+   "years": "2019 – hozir",
+   "note": "Chevrolet Onix",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 23,
+   "name": "Monza",
+   "years": "2023 – hozir",
+   "note": "Chevrolet Monza",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 24,
+   "name": "Malibu",
+   "years": "2012 – 2016",
+   "note": "Chevrolet Malibu",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 25,
+   "name": "Malibu 2",
+   "years": "2018 – hozir",
+   "note": "Chevrolet Malibu 2",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 26,
+   "name": "Malibu XL",
+   "years": "2021 – hozir",
+   "note": "Chevrolet Malibu XL",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 27,
+   "name": "Orlando",
+   "years": "2011 – 2018",
+   "note": "Chevrolet Orlando (7 o'rin)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 28,
+   "name": "Tracker",
+   "years": "2013 – 2020",
+   "note": "Chevrolet Tracker 1",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 29,
+   "name": "Tracker 2",
+   "years": "2020 – hozir",
+   "note": "Chevrolet Tracker 2",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 30,
+   "name": "Captiva",
+   "years": "2007 – 2018",
+   "note": "Chevrolet Captiva",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 31,
+   "name": "Captiva 5",
+   "years": "2021 – hozir",
+   "note": "Chevrolet Captiva 5",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 32,
+   "name": "Trailblazer",
+   "years": "2021 – hozir",
+   "note": "Chevrolet Trailblazer",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 33,
+   "name": "Equinox",
+   "years": "2018 – hozir",
+   "note": "Chevrolet Equinox",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 34,
+   "name": "Traverse",
+   "years": "2018 – hozir",
+   "note": "Chevrolet Traverse (7 o'rin)",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 35,
+   "name": "Tahoe",
+   "years": "2015 – hozir",
+   "note": "Chevrolet Tahoe",
+   "photo_url": null,
+   "has_media": false
+  },
+  {
+   "id": 38,
+   "name": "BMW M5 f90 CS",
+   "years": "2019",
+   "note": "Bmw",
+   "photo_url": "https://i.ibb.co/4RX2NqF7/069095598a8c.jpg",
+   "has_media": true
+  }
+ ],
+ "_source": "firebase",
+ "_snapshot": true
+}
