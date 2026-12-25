@@ -307,6 +307,7 @@ window.ZimmerFB = (function () {
     nextStoryId: nextStoryId,
     nextBannerId: nextBannerId,
     nextCarId: nextCarId,
+    saveStudio: (value) => secureCatalogWrite("studio", null, value),
     ID_BASE: ID_BASE,
     _url: url,
   };

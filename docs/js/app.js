@@ -1103,9 +1103,24 @@
   /** Faol bo'limlar — admin shisha yoki korpus xizmatini o'chirgan bo'lishi mumkin. */
   function stTabs() {
     const c = S.studio;
-    return ST_TABS.filter(
-      (t) => (t.key !== "glass" || (c && c.glass)) && (t.key !== "housing" || (c && c.housing))
-    );
+    if (!c) return [];
+    const tabs = ST_TABS.filter(t => t.key !== "sum" &&
+      (t.key !== "glass" || c.glass) && (t.key !== "housing" || c.housing) &&
+      (t.key !== "inner" || c.inner.length) && (t.key !== "ring" || c.rings.length));
+    return [...tabs, ...c.sections.map(g=>({key:g.id,title:g.name})), ST_TABS.at(-1)];
+  }
+
+  const stLabel = r => [r.name,r.quality].filter(Boolean).join(" · ");
+  const stOption = g => g.options.find(r=>r.id===S.cfg[g.id]);
+  const stExtras = () => S.studio.sections.map(stOption).filter(Boolean);
+
+  function stServicePane(g) {
+    const options = g.required ? g.options : [{id:"",name:"Kerak emas",price:0}, ...g.options];
+    return stHead(g.name,g.description) + '<div class="st-list">' + options.map(r =>
+      `<button type="button" class="st-item${r.id===S.cfg[g.id]?" is-on":""}" data-extra="${r.id}"
+        aria-pressed="${r.id===S.cfg[g.id]}"><span class="st-item-tx"><b>${esc(stLabel(r))}</b>
+        <small>${esc(r.description||"")}</small></span><span class="st-item-pr">${esc(fmt(r.price))}</span>
+        <span class="st-tick" aria-hidden="true"></span></button>`).join("") + "</div>";
   }
 
   /** Konfigurator qadami: 1 — mashina, 2 — 3D studiya.
@@ -1151,16 +1166,19 @@
     const has = (list, id) => list.some((r) => r.id === id);
     const cfg = S.cfg || {};
     if (!cfg.lens || !has(c.lenses, cfg.lens)) {
-      cfg.lens = (c.lenses[Math.min(1, c.lenses.length - 1)] || {}).id || null;
+      cfg.lens = (c.lenses.find(r=>r.preferred) || (!c.revision && c.lenses[1]) || c.lenses[0])?.id || null;
     }
     if (!cfg.inner || !has(c.inner, cfg.inner)) {
-      cfg.inner = (c.inner.find((r) => r.code === "chrome") || c.inner[0] || {}).id || null;
+      cfg.inner = (!c.revision && c.inner.find((r) => r.code === "chrome") || c.inner[0] || {}).id || null;
     }
     if (!cfg.ring || !has(c.rings, cfg.ring)) cfg.ring = (c.rings[0] || {}).id || null;
-    if (cfg.finish !== "black") cfg.finish = "chrome";
+    if (!has(c.finishes,cfg.finishId)) cfg.finishId = c.finishes[0]?.id || null;
     if (!/^#[0-9a-f]{6}$/i.test(cfg.glow || "")) cfg.glow = "#9fe7ff";
     cfg.glass = !!cfg.glass && !!c.glass;
     cfg.housing = !!cfg.housing && !!c.housing;
+    for (const g of c.sections) {
+      if (!has(g.options,cfg[g.id])) cfg[g.id] = g.required ? g.options[0].id : "";
+    }
     S.cfg = cfg;
   }
 
@@ -1168,7 +1186,7 @@
     const c = S.studio || { lenses: [], inner: [], rings: [] };
     const cfg = S.cfg || {};
     const by = (list, id) => list.find((r) => r.id === id) || null;
-    return { lens: by(c.lenses, cfg.lens), inner: by(c.inner, cfg.inner), ring: by(c.rings, cfg.ring) };
+    return { finish: cfg.ring ? by(c.finishes,cfg.finishId) : null, lens: by(c.lenses, cfg.lens), inner: by(c.inner, cfg.inner), ring: by(c.rings, cfg.ring) };
   }
 
   /** Shisha/korpus narxi — mashinaga xos, bo'lmasa standart (2 fara). */
@@ -1182,9 +1200,10 @@
     const r = stRows();
     const cfg = S.cfg || {};
     return (
+      stExtras().reduce((n,r)=>n+r.price,0) +
       (r.lens ? r.lens.price : 0) +
       (r.inner ? r.inner.price : 0) +
-      (r.ring ? r.ring.price : 0) +
+      (r.ring ? r.ring.price : 0) + (r.finish?.price || 0) +
       (cfg.glass ? stCarPrice("glass") : 0) +
       (cfg.housing ? stCarPrice("housing") : 0)
     );
@@ -1202,7 +1221,8 @@
   /** «BMW yonadigan halqa · qora · Ko'k» */
   function stRingLabel(ring) {
     if (!ring) return "—";
-    const bits = [ring.name, S.cfg.finish === "black" ? "qora" : "xrom"];
+    const bits = [stLabel(ring)];
+    if (stRows().finish) bits.push(stLabel(stRows().finish));
     if (ring.code === "glow") bits.push(stGlowName(S.cfg.glow));
     return bits.join(" · ");
   }
@@ -1211,11 +1231,12 @@
   function stSummary() {
     const r = stRows();
     const bits = [];
-    if (r.lens) bits.push(r.lens.name);
-    if (r.inner) bits.push("ichi: " + r.inner.name.toLowerCase());
+    if (r.lens) bits.push(stLabel(r.lens));
+    if (r.inner) bits.push("ichi: " + stLabel(r.inner));
     if (r.ring) bits.push(stRingLabel(r.ring));
-    if (S.cfg.glass) bits.push("yangi shisha");
-    if (S.cfg.housing) bits.push("yangi korpus");
+    if (S.cfg.glass) bits.push(stLabel(S.studio.glass));
+    if (S.cfg.housing) bits.push(stLabel(S.studio.housing));
+    for (const g of S.studio.sections) if (stOption(g)) bits.push(g.name+" · "+stLabel(stOption(g)));
     return bits.join(" · ");
   }
 
@@ -1225,9 +1246,11 @@
     return {
       lens: r.lens ? r.lens.code : "r80",
       size: r.lens ? r.lens.size : "",
+      innerHex: r.inner?.hex || null,
       inner: r.inner ? r.inner.code : "chrome",
       ring: r.ring ? r.ring.code : "plain",
-      finish: S.cfg.finish,
+      finish: r.finish?.code || "chrome",
+      finishHex: r.finish?.hex || null,
       glow: S.cfg.glow,
       glass: !!S.cfg.glass,
       housing: !!S.cfg.housing,
@@ -1246,7 +1269,7 @@
     const host = $("st-canvas");
     if (!host || !window.ZimmerHeadlight) return;
     const lit = S.light !== "off";
-    const ringColor = cfg.ring === "glow" ? cfg.glow : cfg.finish === "black" ? "#2a2d33" : "#d9dee6";
+    const ringColor = cfg.ring === "glow" ? cfg.glow : cfg.finishHex || (cfg.finish === "black" ? "#2a2d33" : "#d9dee6");
     const style = cfg.ring === "plain" ? (cfg.finish === "black" ? "sport" : "classic") : "angel";
     host.innerHTML =
       '<div class="st-svg' + (lit ? " is-lit" : "") + '">' +
@@ -1254,7 +1277,7 @@
         biled: { glow: lit ? "#eef5ff" : "#5d6470", size: cfg.lens === "r50" ? '2.5"' : '3.0"' },
         shroud: { style: style, ring_color: ringColor },
         color:
-          cfg.inner === "black"
+          cfg.innerHex ? {hex_from:cfg.innerHex,hex_to:"#282c32"} : cfg.inner === "black"
             ? { hex_from: "#3a3d42", hex_to: "#111216" }
             : { hex_from: "#e7ebf1", hex_to: "#8b929c" },
         power: S.light === "high" ? 5 : S.light === "low" ? 3 : 1,
@@ -1374,6 +1397,7 @@
     if (full) S.car = full;
     setText("st-car-name", S.car ? S.car.name : "");
     if (!S.studio) {
+      $("flow-next").disabled = true;
       const pane = $("st-pane");
       if (pane) pane.innerHTML = '<div class="st-skel"></div><div class="st-skel"></div><div class="st-skel"></div>';
       try {
@@ -1687,13 +1711,23 @@
     const r = stRows();
     const val = {
       lens: r.lens ? r.lens.name.replace(/^bi-?led\s*/i, "") : "—",
-      inner: r.inner ? (r.inner.code === "black" ? "Qora" : "Xrom") : "—",
-      ring: r.ring ? (r.ring.code === "plain" ? "Oddiy" : r.ring.code === "glow" ? "BMW · nur" : "BMW") : "—",
+      inner: r.inner ? r.inner.name : "—",
+      ring: r.ring ? r.ring.name : "—",
       glass: S.cfg.glass ? "Yangi" : "Hozirgi",
       housing: S.cfg.housing ? "Yangi" : "Hozirgi",
       sum: "Tasdiq",
     };
-    box.innerHTML = stTabs()
+    for (const g of S.studio.sections) val[g.id] = stOption(g)?.name || "Kerak emas";
+    const tabs = stTabs();
+    if (box.children.length === tabs.length && tabs.every((t,i)=>box.children[i].dataset.tab===t.key)) {
+      tabs.forEach((t,i)=>{
+        const btn = box.children[i];
+        btn.classList.toggle("is-on",t.key===S.cfgTab);
+        btn.setAttribute("aria-selected",String(t.key===S.cfgTab));
+        btn.firstElementChild.textContent = t.title;
+        btn.lastElementChild.textContent = val[t.key];
+      });
+    } else box.innerHTML = tabs
       .map(
         (t) =>
           '<button type="button" role="tab" class="st-tab' + (t.key === S.cfgTab ? " is-on" : "") +
@@ -1704,7 +1738,7 @@
     const on = box.querySelector(".is-on");
     if (on) {
       const left = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
-      box.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      box.scrollTo({ left: Math.max(0, left), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
   }
 
@@ -1712,7 +1746,9 @@
     const box = $("st-pane");
     if (!box || !S.studio || !S.cfg) return;
     const k = S.cfgTab;
-    box.innerHTML =
+    const section = S.studio.sections.find(g=>g.id===k);
+    box.classList.remove("is-in");
+    box.innerHTML = section ? stServicePane(section) :
       k === "lens"
         ? stLensPane()
         : k === "inner"
@@ -1723,8 +1759,6 @@
               ? stSwapPane(k)
               : stSumPane();
     if (anim) {
-      box.classList.remove("is-in");
-      void box.offsetWidth;
       box.classList.add("is-in");
     }
     if (k === "sum") {
@@ -1745,7 +1779,7 @@
       list
         .map((l) => {
           const on = l.id === S.cfg.lens;
-          const meta = [l.size, l.kelvin, l.lumen].filter(Boolean).join(" · ");
+          const meta = [l.quality, l.size, l.kelvin, l.lumen].filter(Boolean).join(" · ");
           const inch = parseFloat(String(l.size || "").replace(",", ".")) || 3;
           const k = Math.max(0.55, Math.min(1, (inch - 1.6) / 1.4));
           const specs = [
@@ -1788,8 +1822,8 @@
         .map(
           (r) =>
             '<button type="button" class="st-sw' + (r.id === S.cfg.inner ? " is-on" : "") + '" data-inner="' + esc(r.id) + '">' +
-            '<span class="st-sw-dot is-' + esc(r.code) + '"></span>' +
-            "<b>" + esc(r.name) + "</b><small>" + (r.price ? "+" + esc(fmt(r.price)) : "Bepul") + "</small>" +
+            '<span class="st-sw-dot is-' + esc(r.code) + '"' + (r.hex ? ' style="background:' + esc(r.hex) + '"' : '') + '></span>'  +
+            "<b>" + esc(stLabel(r)) + "</b><small>" + (r.price ? "+" + esc(fmt(r.price)) : "Bepul") + "</small>" +
             '<span class="st-tick" aria-hidden="true"></span></button>'
         )
         .join("") +
@@ -1830,20 +1864,18 @@
           (r) =>
             '<button type="button" class="st-ring' + (r.id === S.cfg.ring ? " is-on" : "") +
             (r.code === "glow" ? " is-glowing" : "") + '" data-ring="' + esc(r.id) + '" style="--g:' + esc(S.cfg.glow) + '">' +
-            stRingIcon(r.code) + "<b>" + esc(r.name) + "</b><small>" + esc(fmt(r.price)) + "</small></button>"
+            stRingIcon(r.code) + "<b>" + esc(stLabel(r)) + "</b><small>" + esc(fmt(r.price)) + "</small></button>"
         )
         .join("") +
       "</div>" +
-      '<div class="st-sub">Ochki rangi</div>' +
-      '<div class="st-seg" role="radiogroup">' +
-      [["chrome", "Xrom"], ["black", "Qora"]]
-        .map(
-          ([k, t]) =>
-            '<button type="button" role="radio" aria-checked="' + (S.cfg.finish === k) + '" class="' +
-            (S.cfg.finish === k ? "is-on" : "") + '" data-finish="' + k + '"><i class="st-fin is-' + k + '"></i>' + t + "</button>"
-        )
-        .join("") +
-      "</div>" +
+      (S.studio.finishes.length ? '<div class="st-sub">Ochki rangi</div><div class="st-seg" role="radiogroup">' +
+        S.studio.finishes.map(f => {
+          const on = f.id === S.cfg.finishId;
+          return `<button type="button" role="radio" aria-checked="${on}" class="${on?"is-on":""}"
+            data-finish="${f.id}"><i class="st-fin" style="background:${esc(f.hex)}"></i>
+            ${esc(stLabel(f))}${f.price ? " +"+esc(fmt(f.price)) : ""}</button>`;
+        }).join("") + "</div>" : "") +
+      (stRows().finish?.description ? '<p class="st-note">'+esc(stRows().finish.description)+'</p>' : "") +
       (glow
         ? '<div class="st-sub">Halqa yorug\'ligi <span class="st-glow-now" style="--g:' + esc(S.cfg.glow) + '">' +
           esc(stGlowName(S.cfg.glow)) + "</span></div>" +
@@ -1896,7 +1928,7 @@
     const price = stCarPrice(kind);
     const carName = S.car ? S.car.name : "";
     return (
-      stHead(T.title, T.sub) +
+      stHead(T.title, S.studio.revision ? row.description : T.sub) +
       '<div class="st-list">' +
       '<button type="button" class="st-item' + (on ? "" : " is-on") + '" data-' + kind + '="0">' +
       '<span class="st-opt-ic is-keep" aria-hidden="true"></span>' +
@@ -1905,28 +1937,32 @@
       '<span class="st-tick" aria-hidden="true"></span></button>' +
       '<button type="button" class="st-item' + (on ? " is-on" : "") + '" data-' + kind + '="1">' +
       '<span class="st-opt-ic is-new" aria-hidden="true"></span>' +
-      '<span class="st-item-tx"><b>' + esc(T.take) + "</b><small>" +
+      '<span class="st-item-tx"><b>' + esc(stLabel(row)) + "</b><small>" +
       esc((carName ? carName + " uchun · " : "") + "2 fara") + "</small></span>" +
       '<span class="st-item-pr">+' + esc(fmt(price)) + "</span>" +
       '<span class="st-tick" aria-hidden="true"></span></button>' +
       "</div>" +
-      '<ul class="st-bullets">' + T.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
-      (row.description ? '<p class="st-note">' + esc(row.description) + "</p>" : "")
+      (S.studio.revision ? "" : '<ul class="st-bullets">' + T.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
+      (row.description ? '<p class="st-note">' + esc(row.description) + "</p>" : ""))
     );
   }
 
   function stSumPane() {
     const r = stRows();
     const rows = [
-      ["Bi-LED linza", r.lens ? r.lens.name : "—", r.lens ? r.lens.price : 0],
-      ["Fara ichi", r.inner ? r.inner.name : "—", r.inner ? r.inner.price : 0],
-      ["Ochki", stRingLabel(r.ring), r.ring ? r.ring.price : 0],
-    ];
+      ["Bi-LED linza", r.lens ? stLabel(r.lens) : "—", r.lens ? r.lens.price : 0],
+      ["Fara ichi", r.inner ? stLabel(r.inner) : "—", r.inner ? r.inner.price : 0],
+      ["Ochki", stRingLabel(r.ring), r.ring ? r.ring.price + (r.finish?.price || 0) : 0],
+    ].filter(row=>row[1]!=="—");
     if (S.studio.glass) {
-      rows.push(["Shisha", S.cfg.glass ? "Yangi shisha" : "Hozirgisi qoladi", S.cfg.glass ? stCarPrice("glass") : 0]);
+      rows.push(["Shisha", S.cfg.glass ? stLabel(S.studio.glass) : "Hozirgisi qoladi", S.cfg.glass ? stCarPrice("glass") : 0]);
     }
     if (S.studio.housing) {
-      rows.push(["Korpus", S.cfg.housing ? "Yangi korpus" : "Hozirgisi qoladi", S.cfg.housing ? stCarPrice("housing") : 0]);
+      rows.push(["Korpus", S.cfg.housing ? stLabel(S.studio.housing) : "Hozirgisi qoladi", S.cfg.housing ? stCarPrice("housing") : 0]);
+    }
+    for (const g of S.studio.sections) {
+      const opt = stOption(g);
+      rows.push([g.name, opt ? stLabel(opt) : "Kerak emas", opt?.price || 0]);
     }
     const warranty = r.lens && r.lens.warranty ? r.lens.warranty : "";
     return (
@@ -1947,7 +1983,7 @@
       '<label class="st-field"><span>Izoh (ixtiyoriy)</span>' +
       '<textarea id="order-comment" rows="2" maxlength="2000" placeholder="Masalan: shanba kuni kelmoqchiman"></textarea></label>' +
       '<div class="st-trust">' +
-      "<span><b>Kafolat</b><small>" + esc(warranty || "Bor") + "</small></span>" +
+      "<span><b>Kafolat</b><small>" + esc(warranty || "Ko‘rsatilmagan") + "</small></span>" +
       "<span><b>O'rnatish</b><small>Ustaxonada</small></span>" +
       "<span><b>Vaqt</b><small>Kelishiladi</small></span>" +
       "</div>"
@@ -1960,10 +1996,10 @@
     if (!node) return;
     const to = stTotal();
     const from = S.cfgShown == null ? to : S.cfgShown;
-    S.cfgShown = to;
     cancelAnimationFrame(S._stTotalRaf || 0);
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (instant || from === to || reduce) {
+      S.cfgShown = to;
       node.textContent = fmt(to);
       return;
     }
@@ -1974,7 +2010,8 @@
     const step = (now) => {
       const k = Math.min(1, (now - t0) / 420);
       const e = 1 - Math.pow(1 - k, 3);
-      node.textContent = fmt(Math.round((from + (to - from) * e) / 1000) * 1000);
+      S.cfgShown = k === 1 ? to : Math.round(from + (to - from) * e);
+      node.textContent = fmt(S.cfgShown);
       if (k < 1) S._stTotalRaf = requestAnimationFrame(step);
       else node.textContent = fmt(to);
     };
@@ -2017,7 +2054,7 @@
 
   /* -------------------------------------------------------- amallar */
   function stGoTab(key) {
-    if (!S.cfg || key === S.cfgTab) return;
+    if (!S.cfg || !S.studio || key === S.cfgTab) return;
     S.cfgTab = key;
     haptic();
     const t = ST_TABS.find((x) => x.key === key);
@@ -2052,8 +2089,16 @@
       S.h3d.view(S.cfgView);
       stPaintViews();
     }
-    stApply();
-    stPaintPane();
+    if (kind.startsWith("s_")) {
+      $("st-pane").querySelectorAll("[data-extra]").forEach(btn=>{
+        const on = btn.dataset.extra === value;
+        btn.classList.toggle("is-on",on);
+        btn.setAttribute("aria-pressed",String(on));
+      });
+    } else {
+      stApply();
+      stPaintPane();
+    }
     stPaintTabs();
     stPaintTotal();
   }
@@ -2127,10 +2172,11 @@
         if (!b) return;
         const d = b.dataset;
         if (d.go === "car") return setStep(1);
+        if (d.extra != null) return stPick(S.cfgTab,d.extra);
         if (d.lens) return stPick("lens", d.lens);
         if (d.inner) return stPick("inner", d.inner);
         if (d.ring) return stPick("ring", d.ring);
-        if (d.finish) return stPick("finish", d.finish);
+        if (d.finish) return stPick("finishId", d.finish);
         if (d.glow) return stPick("glow", d.glow);
         if (d.glass != null) return stPick("glass", d.glass === "1");
         if (d.housing != null) return stPick("housing", d.housing === "1");
@@ -2179,7 +2225,7 @@
       return setStep(1);
     }
     const r = stRows();
-    if (!r.lens || !r.inner || !r.ring) return toast("Variantlar yuklanmadi — qayta urinib ko'ring");
+    if (!r.lens || (S.studio.inner.length && !r.inner) || (S.studio.rings.length && !r.ring)) return toast("Variantlar yuklanmadi — qayta urinib ko'ring");
     if (!window.ZimmerOffline || !ZimmerOffline.workerReady || !ZimmerOffline.workerReady()) {
       return toast("Buyurtma xizmati sozlanmagan (WORKER_URL)");
     }
@@ -2195,12 +2241,16 @@
           car_id: S.car.id,
           car_name: S.car.name || "",
           studio: {
-            v: 2,
+            v: 3,
+            total: stTotal(),
+            revision: S.studio.revision,
+            extras: stExtras().map(r=>r.id),
             lens: r.lens.id,
-            inner: r.inner.id,
-            ring: r.ring.id,
-            finish: S.cfg.finish === "black" ? "black" : "chrome",
-            glow: r.ring.code === "glow" ? S.cfg.glow : null,
+            inner: r.inner?.id || null,
+            ring: r.ring?.id || null,
+            finish: r.finish?.code || "chrome",
+            finish_id: r.finish?.id || null,
+            glow: r.ring?.code === "glow" ? S.cfg.glow : null,
             glass: !!S.cfg.glass,
             housing: !!S.cfg.housing,
           },
@@ -2211,6 +2261,10 @@
       } catch (err) {
         btn.disabled = false;
         stPaintCta();
+        if (err.status === 409 || err.code === "http_409") {
+          S.studio = null;
+          setStep(1);
+        }
         throw err;
       }
       // 2) COMMIT bo'ldi — tugma ATAYLAB tiklanmaydi (dublikatning oldini olish)
@@ -2810,7 +2864,7 @@
      yuklanadi: takror chaqiruv o'sha Promise'ni qaytaradi.
      ==================================================================== */
 
-  const SCRIPT_VERSION = "85"; // index.html dagi `?v=` bilan bir xil bo'lsin
+  const SCRIPT_VERSION = "86"; // index.html dagi `?v=` bilan bir xil bo'lsin
   const _scripts = new Map();
 
   function loadScript(src) {

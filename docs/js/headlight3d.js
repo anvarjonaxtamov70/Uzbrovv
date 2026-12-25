@@ -558,6 +558,8 @@ window.ZimmerHeadlight3D = (function () {
     };
 
     /* Fara ichi rangi uchun nishonlar (yumshoq o'tish bilan qo'llanadi). */
+    const finishTint = new THREE.Color();
+    const innerTint = new THREE.Color();
     const INNER = {
       chrome: { color: new THREE.Color(0xeef1f5), metal: 1, rough: 0.14 },
       black: { color: new THREE.Color(0x0d0e10), metal: 0.25, rough: 0.42 },
@@ -1207,11 +1209,11 @@ window.ZimmerHeadlight3D = (function () {
     function applyMaterialTargets(dt) {
       const k = 1 - Math.exp(-7 * dt);
       const inn = INNER[st.cfg.inner] || INNER.chrome;
-      M.inner.color.lerp(inn.color, k);
+      M.inner.color.lerp(st.cfg.innerHex ? innerTint : inn.color, k);
       M.inner.metalness = damp(M.inner.metalness, inn.metal, 7, dt);
       M.inner.roughness = damp(M.inner.roughness, inn.rough, 7, dt);
       const fin = FINISH[st.cfg.finish] || FINISH.chrome;
-      M.shroud.color.lerp(fin.color, k);
+      M.shroud.color.lerp(st.cfg.finishHex ? finishTint : fin.color, k);
       M.shroud.metalness = damp(M.shroud.metalness, fin.metal, 7, dt);
       M.shroud.roughness = damp(M.shroud.roughness, fin.rough, 7, dt);
       M.shroud.clearcoat = damp(M.shroud.clearcoat, fin.cc, 7, dt);
@@ -1484,6 +1486,8 @@ window.ZimmerHeadlight3D = (function () {
         next.size !== prev.size ||
         next.ring !== prev.ring;
       st.cfg = next;
+      if (next.finishHex) finishTint.set(next.finishHex);
+      if (next.innerHex) innerTint.set(next.innerHex);
       if (next.glow) {
         try {
           st.ringTarget.set(next.glow);

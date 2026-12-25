@@ -75,7 +75,7 @@ const DEFAULT_MAX_AGE = 86400; // 24 soat
 // berishga to'g'ri keladi).
 // Har deploy'da ko'tariladi — `/health` dagi bu raqam Cloudflare'da
 // YANGI nusxa turganini tasdiqlashning eng oson yo'li.
-const VERSION = "2.5.0";
+const VERSION = "2.6.0";
 const FEATURES = [
   // 2.0.0 — BOT Worker'da: webhook, menyu, holat tugmalari, mijoz↔admin
   // yozishmasi; /me — Bi-LED, navbat va KAFOLAT; mijoz navbatni bekor qiladi;
@@ -135,6 +135,7 @@ const FEATURES = [
   // `glass_price`/`housing_price` dan qayta hisoblanadi; admin panel
   // `catalog/configurator` ni va mashina narxlarini yoza oladi.
   "biled_studio",
+  "studio_catalog_v3",
   // 2.2.0 — navbatda mashina: «Fara shishasini almashtirish» narxi mashinaga
   // qarab (`catalog/cars/{id}.glass_price`, bo'lmasa konfiguratordagi
   // standart shisha narxi) serverda hisoblanadi; navbat yozuvida car_*.
@@ -1385,7 +1386,10 @@ async function sgKnowledge(env, c, token) {
   lines.push("BI-LED KONFIGURATOR (🛠 Xizmatlar → Bi-LED konfigurator, 3D ko'rinishda; narxlar 2 fara, o'rnatish bilan):");
   pick("lens").forEach((r) => lines.push(`- Linza ${r.name}: ${fmtPrice(r.price)}` + [r.size, r.kelvin, r.lumen].filter(Boolean).map((x) => ", " + x).join("") + (r.warranty ? `, kafolat ${r.warranty}` : "")));
   pick("inner").forEach((r) => lines.push(`- Fara ichi ${r.name}: ${r.price ? fmtPrice(r.price) : "bepul"}`));
-  pick("ring").forEach((r) => lines.push(`- Ochki ${r.name}: ${fmtPrice(r.price)} (xrom yoki qora${r.code === "glow" ? ", rangini mijoz tanlaydi" : ""})`));
+  pick("ring").forEach((r) => lines.push(`- Ochki ${r.name}: ${fmtPrice(r.price)}${r.code === "glow" ? " (nur rangi tanlanadi)" : ""}`));
+  pick("finish").forEach(r => lines.push(`- Ochki rangi ${r.name}: ${fmtPrice(r.price)}`));
+  pick("section").forEach(g => pick(g.id).forEach(r =>
+    lines.push(`- ${g.name} · ${r.name}: ${fmtPrice(r.price)}`)));
   if (catalogRowAvailable(studio.glass)) lines.push(`- Yangi fara shishasi: odatda ${fmtPrice(studio.glass.price)}, mashinaga qarab farq qiladi`);
   if (catalogRowAvailable(studio.housing)) lines.push(`- Yangi korpus: odatda ${fmtPrice(studio.housing.price)}, mashinaga qarab`);
   if (wm.length) {
@@ -1772,22 +1776,10 @@ async function handleServiceNotify(request, env) {
 }
 
 // =====================================================================
-//  BI-LED STUDIO (3D konfigurator) — 2.1.0
-//
-//  Mijoz Mini App'da tanlaydi: linza (R50/R80/R90), fara ichi (xrom/qora),
-//  ochki (oddiy / BMW halqa / BMW yonadigan + rang), ochki rangi (xrom/qora),
-//  yangi shisha va yangi korpus. Narx HECH QACHON mijozdan olinmaydi:
-//    variantlar — `catalog/configurator/{qator}` (admin panel yozadi),
-//    qator yo'q bo'lsa — STUDIO_DEFAULTS;
-//    shisha/korpus — `catalog/cars/{id}.glass_price|housing_price`,
-//    bo'lmasa `glass`/`housing` qatorining standart narxi.
-//
-//  DIQQAT: STUDIO_DEFAULTS `docs/js/offline.js` dagi bilan AYNAN bir xil
-//  bo'lishi SHART — aks holda ekrandagi va yozilgan narx farq qiladi.
-//  Yozuv eski Bi-LED buyurtmasi bilan bir xil tugunga (`biled_orders`) va
-//  bir xil maydonlar bilan tushadi — admin, bot, kabinet va kafolat
-//  o'zgarishsiz ishlaydi; yangi maydonlar: glass*, housing*, ring_*,
-//  warranty, studio.
+//  Bi-LED Studio 2.6 — catalog/configurator/_studio is an atomic snapshot.
+//  Legacy rows and defaults are only used before the first publication.
+//  A deleted row must never reappear by merging defaults into a snapshot.
+//  Car overrides are read separately from catalog/cars at checkout.
 // =====================================================================
 const STUDIO_DEFAULTS = {
   lens_r50: { group: "lens", code: "r50", sort: 1, name: "Bi-LED R50", price: 1200000, size: "2.5\"", kelvin: "5000K", lumen: "6 500 lm", warranty: "1 yil", badge: "" },
@@ -1802,8 +1794,82 @@ const STUDIO_DEFAULTS = {
   housing: { group: "housing", code: "housing", sort: 1, name: "Yangi korpus", price: 600000 },
 };
 
-/** Bazadagi qatorlar standartlar ustiga qo'yiladi (faqat ma'lum kalitlar). */
+/** Versioned Studio snapshots replace the legacy defaults, including deletions. */
+function validateStudio(rows) {
+  if (!rows || typeof rows !== "object" || Array.isArray(rows) ||
+      Object.keys(rows).length > 300 || JSON.stringify(rows).length > 300000) return "Katalog hajmi noto‘g‘ri";
+  const allowed = new Set(["name","group","code","price","sort","is_active","size","kelvin","lumen",
+    "badge","warranty","description","hex","required","quality","preferred"]);
+  const codes = { finish:["chrome","black"], lens: ["r50","r80","r90"], inner: ["chrome","black"], ring: ["plain","bmw","glow"] };
+  const list = Object.values(rows);
+  for (const [id, r] of Object.entries(rows)) {
+    if (!/^(?:[a-z]+_[a-z0-9_-]+|glass|housing)$/.test(id) || id.length > 40 ||
+        !r || typeof r !== "object" || Array.isArray(r)) return "Variant kaliti xato";
+    for (const [k,v] of Object.entries(r)) {
+      if (!allowed.has(k)) return "Noma’lum maydon";
+      if (["price","sort","is_active","required","preferred"].includes(k)) continue;
+      if (typeof v !== "string" || v.length > (k === "description" ? 600 : k === "name" ? 120 : 60))
+        return "Matn uzunligi noto‘g‘ri";
+    }
+    const g = r.group;
+    if (!r.name?.trim() || !Number.isSafeInteger(r.price) || r.price < 0 || r.price > 1e11 ||
+        !Number.isInteger(r.sort) || ![0,1].includes(r.is_active) ||
+        (r.preferred != null && ![0,1].includes(r.preferred)) ||
+        (r.required != null && ![0,1].includes(r.required)) ||
+        (r.hex != null && !HEX6_RE.test(r.hex))) return "Nom, rang yoki narx xato";
+    if (g==="finish" && !r.hex) return "Ochki rangi kerak";
+    if (["glass","housing"].includes(id) || ["glass","housing"].includes(g)) {
+      if (id !== g) return "Shisha yoki korpus kaliti xato";
+    } else if (Object.hasOwn(codes,g)) {
+      if (!codes[g].includes(r.code)) return "3D modeli xato";
+    } else if (g === "section") {
+      if (!/^s_[a-z0-9]+$/.test(id) || (r.is_active && !list.some(v => v?.group === id && v.is_active)))
+        return r.name + " uchun faol variant kiriting";
+    } else if (g === "glow") {
+      if (!r.hex) return "Halqa rangini tanlang";
+    } else if (!/^s_[a-z0-9]+$/.test(g) || rows[g]?.group !== "section") return "Bo‘lim topilmadi";
+  }
+  if (!rows.glass || !rows.housing || !list.some(r => r.group === "lens" && r.is_active))
+    return "Kamida bitta faol linza va standart narxlar kerak";
+  return null;
+}
+
+async function saveStudioCatalog(c, token, value) {
+  const error = validateStudio(value?.rows);
+  if (error) return json({ok:false,error},400);
+  const path = c.root + "/catalog/configurator/_studio";
+  const snap = await rtdbGetEtag(c.dbUrl,path,token);
+  const revision = snap.value?.revision || 0;
+  const conflict = () => json({ok:false,error:"Katalog yangilangan. Qayta oching."},409);
+  if (value.revision !== revision) return conflict();
+  const result = await rtdbPutIfMatch(c.dbUrl,path,{
+    revision: revision + 1, rows:value.rows, updatedAt:Date.now()
+  },token,snap.etag);
+  if (result.status === 412) return conflict();
+  await ensureOk(result,"Katalog saqlanmadi");
+  return json({ok:true,revision:revision+1});
+}
+
+function studioExtras(raw, selection = []) {
+  if (!Array.isArray(selection) || selection.length > 300) return null;
+  const chosen = new Map();
+  for (const id of selection) {
+    if (typeof id !== "string") return null;
+    const r = raw[id];
+    const section = r && raw[r.group];
+    if (!catalogRowAvailable(r) || !studioRowOk(section,"section") || chosen.has(r.group)) return null;
+    chosen.set(r.group, {id, section:section.name, name:r.name, quality:r.quality || "", price:studioPrice(r)});
+  }
+  for (const s of Object.values(raw)) {
+    if (studioRowOk(s,"section") && s.required && !chosen.has(s.id)) return null;
+  }
+  return [...chosen.values()];
+}
+
 function studioCatalog(node) {
+  if (node?._studio?.rows) {
+    return Object.fromEntries(Object.entries(node._studio.rows).map(([id,r]) => [id,{...r,id}]));
+  }
   const raw = {};
   for (const k of Object.keys(STUDIO_DEFAULTS)) raw[k] = { id: k, ...STUDIO_DEFAULTS[k] };
   if (node && typeof node === "object" && !Array.isArray(node)) {
@@ -1846,8 +1912,9 @@ function biledParts(rec) {
     r.biled_name || r.biled,
     r.shroud_name || r.shroud,
     r.color_name || r.color,
-    r.glass ? "Yangi shisha" : "",
-    r.housing ? "Yangi korpus" : "",
+    ...(r.extras || []).map(x => [x.section, x.name, x.quality, fmtPrice(x.price)].filter(Boolean).join(" · ")),
+    r.glass ? r.glass_name || "Yangi shisha" : "",
+    r.housing ? r.housing_name || "Yangi korpus" : "",
   ].filter(Boolean);
 }
 
@@ -1860,19 +1927,27 @@ async function createStudioOrder(env, c, token, verified, body, phone) {
   const raw = studioCatalog(cfgNode);
   const car = catalogRowById(cars, body.car_id);
   const lens = raw[clean(pick.lens, 40)];
-  const inner = raw[clean(pick.inner, 40)];
-  const ring = raw[clean(pick.ring, 40)];
+  const revision = cfgNode?._studio?.revision || 0;
+  const extras = studioExtras(raw, pick.extras);
+  const optional = g => pick[g] == null && !Object.values(raw).some(r => studioRowOk(r,g))
+    ? {id:null,group:g,name:"",price:0} : raw[clean(pick[g],40)];
+  const inner = optional("inner");
+  const ring = optional("ring");
+  const paint = revision && ring?.id ? raw[pick.finish_id] : null;
+  const needPaint = revision && ring?.id && Object.values(raw).some(r=>studioRowOk(r,"finish"));
   const finish = pick.finish === "black" ? "black" : pick.finish === "chrome" ? "chrome" : null;
   const glowRaw = String(pick.glow || "").toLowerCase();
   const glow = /^#[0-9a-f]{6}$/.test(glowRaw) ? glowRaw : null;
   const wantGlass = pick.glass === true;
   const wantHousing = pick.housing === true;
   if (
+    !extras || (revision && (pick.v !== 3 || revision !== pick.revision)) ||
     !catalogRowAvailable(car) ||
     !studioRowOk(lens, "lens") ||
     !studioRowOk(inner, "inner") ||
     !studioRowOk(ring, "ring") ||
-    !finish ||
+    !finish || (needPaint && (!studioRowOk(paint,"finish") || paint.code !== finish)) ||
+    (revision && !needPaint && pick.finish_id != null) ||
     (ring.code === "glow" && !glow) ||
     (wantGlass && !catalogRowAvailable(raw.glass)) ||
     (wantHousing && !catalogRowAvailable(raw.housing))
@@ -1887,12 +1962,15 @@ async function createStudioOrder(env, c, token, verified, body, phone) {
 
   const lensPrice = studioPrice(lens);
   const innerPrice = studioPrice(inner);
-  const ringPrice = studioPrice(ring);
+  const ringPrice = studioPrice(ring) + (needPaint ? studioPrice(paint) : 0);
   const glassPrice = wantGlass ? studioCarPrice("glass", car, raw) : 0;
   const housingPrice = wantHousing ? studioCarPrice("housing", car, raw) : 0;
-  const total = lensPrice + innerPrice + ringPrice + glassPrice + housingPrice;
+  const total = lensPrice + innerPrice + ringPrice + glassPrice + housingPrice + extras.reduce((n,r) => n+r.price,0);
+  if (pick.v === 3 && pick.total !== total)
+    return json({ok:false,error:"Narx o‘zgardi. Konfiguratorni qayta oching."},409);
+  const label = r => [r.name,r.quality].filter(Boolean).join(" · ");
   const ringGlow = ring.code === "glow" ? glow : null;
-  const ringName = [clean(ring.name, 120), finish === "black" ? "qora" : "xrom", ringGlow ? ringGlow.toUpperCase() : ""]
+  const ringName = !ring.id ? "" : [label(ring), revision ? (needPaint ? label(paint) : "") : finish === "black" ? "qora" : "xrom", ringGlow ? ringGlow.toUpperCase() : ""]
     .filter(Boolean)
     .join(" · ");
 
@@ -1901,22 +1979,27 @@ async function createStudioOrder(env, c, token, verified, body, phone) {
     car_id: car.id == null ? Number(body.car_id) : car.id,
     car_name: clean(car.name, 200),
     biled_id: lens.id,
-    biled_name: clean(lens.name, 200),
+    biled_name: label(lens),
     biled_price: lensPrice,
     shroud_id: ring.id,
     shroud_name: ringName,
     shroud_price: ringPrice,
     color_id: inner.id,
-    color_name: "Fara ichi: " + clean(inner.name, 120).toLowerCase(),
+    color_name: inner.id ? "Fara ichi: " + label(inner) : "",
     color_price: innerPrice,
     ring_finish: finish,
+    finish_id: paint?.id || null,
+    finish_hex: paint?.hex || null,
+    inner_hex: inner.hex || null,
     ring_glow: ringGlow,
     glass: wantGlass,
     glass_price: glassPrice,
     housing: wantHousing,
     housing_price: housingPrice,
     warranty: clean(lens.warranty, 60) || null,
-    studio: 2,
+    glass_name: wantGlass ? label(raw.glass) : "",
+    housing_name: wantHousing ? label(raw.housing) : "",
+    extras, revision, studio: pick.v === 3 ? 3 : 2,
     comment: clean(body.comment, 2000),
     total,
     name: clean(body.name || [verified.user.first_name, verified.user.last_name].filter(Boolean).join(" "), 200),
@@ -1928,6 +2011,7 @@ async function createStudioOrder(env, c, token, verified, body, phone) {
   };
   record.request_hash = await sha256Hex(JSON.stringify({
     car_id: record.car_id,
+    ...(pick.v === 3 ? {extras,revision,total,finish_id:record.finish_id} : {}),
     studio: [lens.id, inner.id, ring.id, finish, ringGlow, wantGlass, wantHousing],
     comment: record.comment,
     phone: record.phone,
@@ -2193,8 +2277,7 @@ const CATALOG_WRITE_FIELDS = {
   categories: new Set(["id", "_key", "name", "title", "icon", "sort", "is_active", "deleted", "createdAt", "updatedAt", "source"]),
   // 2.1.0 — `glass_price`/`housing_price`: Bi-LED Studio va shisha almashtirish narxi (2 fara)
   cars: new Set(["id", "_key", "name", "years", "note", "sort", "photo_url", "photo_id", "glass_price", "housing_price", "is_active", "deleted", "createdAt", "updatedAt", "source"]),
-  /* 2.1.0 — Bi-LED Studio variantlari: `catalog/configurator/{qator}`.
-     Qator kalitlari `STUDIO_DEFAULTS` dagi bilan bir xil (lens_r50, ring_glow...). */
+  // Legacy requests get a specific upgrade error in handleAdminCatalogWrite.
   configurator: new Set(["id", "_key", "group", "code", "name", "price", "size", "kelvin", "lumen", "warranty", "badge", "description", "sort", "is_active", "deleted", "createdAt", "updatedAt", "source"]),
   stories: new Set(["id", "_key", "category", "title", "heading", "body", "emoji", "color_from", "color_to", "photo_url", "photo_id", "video_url", "video_id", "link", "sort", "is_active", "deleted", "createdAt", "updatedAt", "source"]),
   banners: new Set(["id", "_key", "title", "subtitle", "tag", "color_from", "color_to", "photo_url", "photo_id", "video_url", "video_id", "sort", "is_active", "deleted", "createdAt", "updatedAt", "source"]),
@@ -2397,6 +2480,7 @@ async function handleAdminCatalogWrite(request, env) {
   const method = clean(body.method, 12).toLowerCase();
   const token = await accessToken(env);
 
+  if (method === "studio") return saveStudioCatalog(c, token, body.value);
   if (method === "allocate") {
     const table = clean(body.table, 30);
     const counter = CATALOG_COUNTERS[table];
@@ -2423,6 +2507,7 @@ async function handleAdminCatalogWrite(request, env) {
   }
   const table = match[1];
   const row = match[2];
+  if (table === "configurator") return json({ok:false,error:"Admin panelni yangilang"},409);
   const path = `${c.root}/catalog/${table}/${row}`;
   let res;
   if (method === "delete") {
@@ -3447,7 +3532,9 @@ async function notifyOrder(env, c, order, key) {
 
 /** Bi-LED o'rnatish buyurtmasi — adminga (tugmalar bilan) va mijozga. */
 async function notifyBiled(env, c, token, key, rec, user) {
-  const parts = biledParts(rec).map(escHtml);
+  // Keep Telegram messages within the text limit even for long option lists.
+  const details = biledParts(rec).join(" · ");
+  const parts = [escHtml(details.length > 1300 ? details.slice(0,1250)+"… (to‘liq ro‘yxat kabinetda)" : details)];
   const name = rec.name || [user && user.first_name, user && user.last_name].filter(Boolean).join(" ");
   const adminText =
     "🔥 <b>Yangi Bi-LED buyurtma</b>\n\n" +

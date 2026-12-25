@@ -345,7 +345,7 @@ window.ZimmerShop = (function () {
         tile("shop-banners", "amber", "img", "Bannerlar", "Rasm, tartib, o'chirish"),
       ]) +
       group("Xizmatlar", [
-        tile("shop-studio", "amber", "bolt", "Bi-LED konfigurator", "Linza, ochki, shisha va korpus narxlari"),
+        tile("shop-studio", "amber", "bolt", "Bi-LED konfigurator", "Variantlar, ranglar, xizmatlar va narxlar"),
         tile("shop-wheel", "brown", "wheel", "Rul chexol materiallari", "Material, narx va ranglar"),
         tile("shop-seat", "purple", "seat", "O'rindiq dizaynlari", "20 qism · ip rangi · narx"),
         tile("shop-dep", "green", "card", "Navbat zalogi", "Oldindan to'lov summasi"),
@@ -550,9 +550,10 @@ window.ZimmerShop = (function () {
           ["💡", r.biled_name || r.biled],
           ["🕶", r.shroud_name || r.shroud],
           ["🎨", r.color_name || r.color],
+          ...(r.extras || []).map(x=>["＋",[x.section,x.name,x.quality,money(x.price)].filter(Boolean).join(" · ")]),
           // Bi-LED Studio: shisha va korpus almashtirish (narxi bilan)
-          ["🔆", r.glass ? "Yangi shisha · " + money(r.glass_price) : ""],
-          ["🧱", r.housing ? "Yangi korpus · " + money(r.housing_price) : ""],
+          ["🔆", r.glass ? (r.glass_name || "Yangi shisha") + " · " + money(r.glass_price) : ""],
+          ["🧱", r.housing ? (r.housing_name || "Yangi korpus") + " · " + money(r.housing_price) : ""],
           ["💬", r.comment],
         ],
         warranty: r.warranty || "",
@@ -4154,7 +4155,7 @@ window.ZimmerShop = (function () {
 
   /** Bosh sahifa VA mashinalar keshi eskirdi — konfigurator/filtr yangilansin. */
   function freshenCars() {
-    if (app().state) app().state.home = null;
+    if (app().state) { app().state.home = null; app().state.cars = []; }
     try {
       const off = window.ZimmerOffline;
       if (off && off.clearCarsCache) off.clearCarsCache();
@@ -4609,113 +4610,92 @@ window.ZimmerShop = (function () {
     }
   }
 
-  /* ==================================================================
-     BI-LED STUDIO — KONFIGURATOR NARXLARI
-
-     Mijoz 3D konfiguratorda ko'radigan variantlar: 3 ta linza (R50/R80/
-     R90), fara ichi (xrom/qora), ochki (oddiy / BMW / BMW yonadigan),
-     yangi shisha va yangi korpus. Har biri `catalog/configurator/{qator}`
-     ga yoziladi (Worker `/admin/catalog-write`, `configurator` jadvali).
-     Shisha va korpus narxi mashinaga qarab: `catalog/cars/{id}.glass_price`
-     va `.housing_price` — bo'sh bo'lsa standart narx ishlaydi.
-
-     Barcha narx 2 fara uchun, o'rnatish bilan. Buyurtma summasini Worker
-     shu qiymatlardan QAYTA hisoblaydi — mijoz narxni o'zgartira olmaydi.
-     ================================================================== */
+  // Bi-LED Studio. Keep form controls mounted while editing and reordering.
   const CFG_P = "catalog/configurator";
-  const CFG_LOOK = {
-    lens_r50: "Ixcham 2.5\" linza, tiniq oyna",
-    lens_r80: "3.0\" linza, ko'k antirefleks qoplama",
-    lens_r90: "3.0\" giperboloid, ko'k lazer aksent",
+  const cfgNum = v => Number(v) ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g," ") : "";
+  const cfgKinds = {
+    lens: "Bi-LED linzalar", inner: "Fara ichi", ring: "Ochki",
+    finish: "Ochki ranglari", glow: "Halqa ranglari", glass: "Shisha", housing: "Korpus"
   };
-  const CFG_GROUPS = [
-    { title: "Bi-LED linzalar", icon: "💡", sub: "Nomi, narxi va xususiyatlari — mijoz kartochkada ko'radi", keys: ["lens_r50", "lens_r80", "lens_r90"], lens: true },
-    { title: "Fara ichi rangi", icon: "🎨", sub: "Xrom — asl rang, odatda bepul", keys: ["inner_chrome", "inner_black"] },
-    { title: "Ochki (maska)", icon: "◎", sub: "Xrom yoki qora — mijoz tanlaydi, narx turiga qarab", keys: ["ring_plain", "ring_bmw", "ring_glow"] },
-    { title: "Shisha va korpus — standart narx", icon: "🔆", sub: "Mashinaga alohida narx yozilmagan bo'lsa shu ishlaydi. Shisha narxi «Fara shishasini almashtirish» xizmatida ham shu", keys: ["glass", "housing"] },
-  ];
-
-  function cfgDefaults() {
-    const off = window.ZimmerOffline;
-    return (off && off.STUDIO_DEFAULTS) || {};
-  }
-
-  function cfgRow(k) {
-    return Object.assign({ is_active: 1 }, cfgDefaults()[k] || {}, (S.cfgNode && S.cfgNode[k]) || {});
-  }
-
-  function cfgNum(v) {
-    const n = Number(v) || 0;
-    return n ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
-  }
+  const cfgModels = {
+    lens: {r50:"R50 · ixcham",r80:"R80 · standart",r90:"R90 · lazer"},
+    inner: {chrome:"Xrom",black:"Mat"},
+    finish: {chrome:"Xrom",black:"Mat"},
+    ring: {plain:"Oddiy",bmw:"BMW",glow:"Yonadigan"}
+  };
 
   async function openStudioAdmin() {
     S.view = "studio";
-    setHead("🔦 Bi-LED konfigurator", "Yuklanmoqda...");
-    body().innerHTML = '<div class="inv-skel"></div><div class="inv-skel"></div><div class="inv-skel"></div>';
+    setHead("Bi-LED Studio", "Yuklanmoqda…");
+    body().innerHTML = '<div class="inv-skel"></div><div class="inv-skel"></div>';
     try {
-      const [node, cars] = await Promise.all([fb().get(CFG_P), loadCarRows()]);
-      S.cfgNode = node && typeof node === "object" && !Array.isArray(node) ? node : {};
+      const [node,cars] = await Promise.all([fb().get(CFG_P),loadCarRows()]);
+      if (S.view !== "studio") return;
       S.cfgCars = cars;
-      renderStudioAdmin();
+      renderStudioAdmin(ZimmerOffline.buildStudio(node));
+      const form = $("cfa-form");
+      ZimmerOffline.workerSupports("studio_catalog_v3").then(sup => {
+        if (form.isConnected && sup?.ok === false) {
+          form.querySelector(".cfx-hero").insertAdjacentHTML("beforeend",
+            "<span>Sinov rejimi · Hozir mavjud variantlarning nomi, narxi, tavsifi, faolligi va linza xususiyatlari saqlanadi. Yangi xizmatlar va ranglarni saqlash server yangilangach ochiladi.</span>");
+        }
+      }).catch(()=>{});
     } catch (err) {
-      fail(err, openStudioAdmin);
+      if (S.view === "studio") fail(err,openStudioAdmin);
     }
   }
 
-  function renderStudioAdmin() {
-    S.view = "studio";
-    setHead("🔦 Bi-LED konfigurator", "Narxlar · 2 fara, o'rnatish bilan");
-    const field = (k, f, label, opts) => {
-      const o = opts || {};
-      const r = cfgRow(k);
-      const val = f === "price" ? cfgNum(r.price) : r[f] == null ? "" : String(r[f]);
-      const input = o.area
-        ? '<textarea class="admin-input cfa-in" rows="2" maxlength="600" data-row="' + k + '" data-f="' + f + '">' + esc(val) + "</textarea>"
-        : '<input type="text" class="admin-input cfa-in" data-row="' + k + '" data-f="' + f + '"' +
-          (f === "price" ? ' inputmode="numeric"' : "") + ' maxlength="' + (o.max || 60) + '" placeholder="' +
-          esc(o.ph || "") + '" value="' + esc(val) + '">';
-      return '<label class="cfa-f' + (o.wide ? " is-wide" : "") + '"><span>' + esc(label) + "</span>" + input + "</label>";
+  function renderStudioAdmin(catalog) {
+    setHead("Bi-LED Studio", "Konfigurator · 2 fara uchun narxlar");
+    const rows = Object.values(catalog.raw).sort((a,b) => a.sort-b.sort);
+    const glassStd = cfgNum(catalog.raw.glass.price) || "0";
+    const housingStd = cfgNum(catalog.raw.housing.price) || "0";
+    const cars = (S.cfgCars || []).filter(c => c.is_active);
+    const action = (op,title,label=title) =>
+      `<button type="button" data-op="${op}" aria-label="${label}">${title}</button>`;
+    const field = (r,k,title,wide=false) => {
+      const val = esc(k === "price" ? cfgNum(r.price) || "0" : r[k] || "");
+      const attr = `class="admin-input" data-f="${k}"`;
+      let input = `<input ${attr} maxlength="${k==="name"?120:60}" value="${val}">`;
+      if (k === "description") input = `<textarea ${attr} maxlength="600" rows="2">${val}</textarea>`;
+      if (k === "price") input = `<input ${attr} inputmode="numeric" value="${val}" maxlength="16">`;
+      if (k === "hex") input = `<input ${attr} type="color" value="${val || "#f4f8ff"}">`;
+      if (k === "code") input = `<select ${attr}>` + Object.entries(cfgModels[r.group]).map(([v,t]) =>
+        `<option value="${v}" ${v===r.code?"selected":""}>${t}</option>`).join("") + "</select>";
+      return `<label class="cfa-f ${wide?"is-wide":""}"><span>${title}</span>${input}</label>`;
     };
-    const sw = (k) =>
-      '<label class="cfa-sw" title="Mijozga ko\'rsatish"><input type="checkbox" data-row="' + k + '" data-f="is_active"' +
-      (cfgRow(k).is_active !== 0 && cfgRow(k).is_active !== false ? " checked" : "") + "><i></i></label>";
-    const card = (g, k) => {
-      const r = cfgRow(k);
-      return (
-        '<div class="cfa-card">' +
-        '<div class="cfa-card-h"><div><b>' + esc(r.name || k) + "</b><small>" +
-        esc(CFG_LOOK[k] || (r.code ? "Kod: " + r.code : "")) + "</small></div>" + sw(k) + "</div>" +
-        '<div class="cfa-grid">' +
-        field(k, "name", "Nomi", { max: 80 }) +
-        field(k, "price", "Narxi, so'm", { ph: "0" }) +
-        (g.lens
-          ? field(k, "size", "O'lcham", { ph: '3.0"' }) +
-            field(k, "kelvin", "Harorat", { ph: "5500K" }) +
-            field(k, "lumen", "Yorqinlik", { ph: "8 500 lm" }) +
-            field(k, "warranty", "Kafolat", { ph: "1 yil" }) +
-            field(k, "badge", "Belgi (ixtiyoriy)", { ph: "Ommabop", max: 24, wide: true })
-          : "") +
-        field(k, "description", "Tavsif", { area: true, wide: true }) +
-        "</div></div>"
-      );
-    };
-    const D = cfgDefaults();
-    const glassStd = cfgNum(cfgRow("glass").price) || "0";
-    const housingStd = cfgNum(cfgRow("housing").price) || "0";
-    const cars = (S.cfgCars || []).filter((c) => c.is_active);
-
+    const toggle = (k,on,title) => `<label class="cfx-toggle">${title}<span class="cfa-sw">
+      <input type="checkbox" data-f="${k}" ${on?"checked":""}><i></i></span></label>`;
+    const list = g => `<div data-list="${g}">${rows.filter(r=>r.group===g).map(card).join("")}</div>`;
+    function card(r) {
+      const g = r.group, section = g==="section", fixed = g==="glass" || g==="housing";
+      const color = g==="glow", lens = g==="lens";
+      const active = !r.deleted && r.is_active!==0 && r.is_active!==false;
+      return `<details class="cfx-card" data-id="${r.id}">
+        <summary><i></i><span><b>${esc(r.name)}</b><small></small></span><strong></strong></summary>
+        <div class="cfx-edit"><div class="cfa-grid">
+        ${field(r,"name",section?"Bo‘lim nomi":"Nomi",true)}
+        ${!section&&!color ? field(r,"price","Narx · so‘m")+field(r,"quality","Sifat / turi") : ""}
+        ${cfgModels[g]?field(r,"code","3D ko‘rinish",g!=="inner" && g!=="finish"):""}
+        ${color||g==="inner"||g==="finish"?field({...r,hex:r.hex||(r.code==="black"?"#0d0e10":"#eef1f5")},"hex","Rang"):""}
+        ${lens ? field(r,"size","O‘lcham")+field(r,"kelvin","Harorat")+field(r,"lumen","Yorqinlik")+
+          field(r,"warranty","Kafolat")+field(r,"badge","Belgi",true):""}
+        ${!color?field(r,"description","Tavsif",true):""}</div>
+        ${lens?`<label class="cfx-toggle">Dastlab tanlangan linza
+          <input type="radio" name="studio-lens" data-f="preferred" ${r.preferred || (!catalog.revision && r.id==="lens_r80") ? "checked" : ""}></label>`:""}
+        ${section?toggle("required",r.required,"Tanlash majburiy"):""}
+        <div class="cfx-tools">${toggle("is_active",active,"Faol")}
+        ${fixed?"":action("up","↑","Yuqoriga")+action("down","↓","Pastga")+action("remove","O‘chirish")}</div>
+        ${section?list(r.id)+action("add","＋ Variant"):""}</div></details>`;
+    }
     body().innerHTML =
       '<div class="adm-form" id="cfa-form">' +
-      '<div class="adm-hint-block">Mijoz 3D konfiguratorda shu narxlarni ko\'radi. Buyurtma summasini server ' +
-      "aynan shu yerdan qayta hisoblaydi. O'chirilgan variant (tugma o'chiq) mijozga ko'rinmaydi.</div>" +
-      CFG_GROUPS.map(
-        (g) =>
-          '<div class="admin-form-group"><div class="apx-head"><div class="apx-ic apx-ic-gold">' + g.icon + "</div>" +
-          '<div class="apx-tx"><b>' + esc(g.title) + "</b><span>" + esc(g.sub) + "</span></div></div>" +
-          g.keys.filter((k) => D[k]).map((k) => card(g, k)).join("") +
-          "</div>"
-      ).join("") +
+      `<div class="cfx-hero"><small>BI-LED STUDIO</small><b id="cfx-count"></b>
+      <span>Filtr, o‘rnatish yoki boshqa xizmat qo‘shing. Ixtiyoriy bo‘limda mijoz “Kerak emas”ni tanlay oladi.</span>
+      ${!catalog.revision?'<span id="cfx-warning">Standart narxlarni saqlashdan oldin tekshiring.</span>':""}
+      ${action("section","＋ Xizmat qo‘shish")}</div>${list("section")}` +
+      Object.entries(cfgKinds).map(([g,t]) => `<details class="cfx-group"><summary>${t}</summary>
+        ${list(g)}${["glass","housing"].includes(g)?"":action("add","＋ Variant")}</details>`).join("") +
       '<div class="admin-form-group"><div class="apx-head"><div class="apx-ic apx-ic-blue">🚗</div>' +
       "<div class=\"apx-tx\"><b>Mashina bo'yicha narx</b><span>Konfigurator va shisha almashtirish uchun. Bo'sh qoldirilsa — standart: shisha " +
       esc(glassStd) + ", korpus " + esc(housingStd) + " so'm</span></div></div>" +
@@ -4741,120 +4721,187 @@ window.ZimmerShop = (function () {
       '<button class="btn btn-ghost" id="cfa-cancel">Bekor qilish</button>' +
       "</div>";
 
-    // narx maydonlari: yozayotganda «1 500 000» ko'rinishi
-    document.querySelectorAll('#cfa-form input[data-f$="price"]').forEach((el) => {
-      el.addEventListener("input", () => {
-        const n = parseNum(el.value);
-        const pos = el.value.length - el.selectionStart;
-        el.value = n == null ? "" : cfgNum(n) || "0";
-        try {
-          el.setSelectionRange(el.value.length - pos, el.value.length - pos);
-        } catch (_) {}
-      });
-    });
-    const q = $("cfa-car-q");
-    if (q) {
-      q.oninput = () => {
-        const v = q.value.trim().toLowerCase();
-        document.querySelectorAll(".cfa-car[data-name]").forEach((row) => {
-          row.classList.toggle("hidden", !!v && !row.dataset.name.includes(v));
-        });
-      };
+    const form = $("cfa-form"), save = $("cfa-save");
+    save.textContent = "Saqlash";
+    const undo = [];
+    save.insertAdjacentHTML("afterend",'<button class="btn btn-ghost" id="cfx-undo" hidden>Qaytarish</button>');
+    const get = (el,k) => el.querySelector(':scope > .cfx-edit > :is(.cfa-grid,.cfx-tools,.cfx-toggle) [data-f="'+k+'"]');
+    const visible = el => !el.closest("[hidden]");
+    const cards = () => [...form.querySelectorAll("[data-id]")].filter(visible);
+    const group = el => el.parentElement.dataset.list;
+    function refresh(el) {
+      const head = el.firstElementChild;
+      head.querySelector("b").textContent = get(el,"name").value || "Yangi variant";
+      const price = get(el,"price"), hex = get(el,"hex");
+      const active = get(el,"is_active").checked;
+      head.querySelector("i").style.background = !active ? "var(--muted)" : hex?.value || "var(--accent)";
+      head.querySelector("small").textContent = !active ? "Yashirilgan" :
+        group(el)==="section" ? (get(el,"required").checked?"Majburiy":"Ixtiyoriy") :
+        get(el,"quality")?.value || hex?.value || "Faol";
+      head.querySelector("strong").textContent = price ? price.value + " so‘m" : "";
     }
-    $("cfa-save").onclick = saveStudioAdmin;
-    $("cfa-cancel").onclick = () => {
-      haptic();
-      renderMenu();
+    function count() {
+      const active = cards().filter(el => get(el,"is_active").checked);
+      $("cfx-count").textContent = active.filter(el=>group(el)==="section").length + " xizmat · " +
+        active.filter(el=>get(el,"price") && (!el.parentNode.closest("[data-id]") ||
+          get(el.parentNode.closest("[data-id]"),"is_active").checked)).length + " variant";
+      $("cfx-undo").hidden = !undo.length;
+    }
+    cards().forEach(refresh);
+    count();
+    let dirty = false;
+    form.allowLeave = () => !S.busy && (!dirty || confirm("Saqlanmagan o‘zgarishlar bekor qilinsinmi?"));
+    form.oninput = e => {
+      dirty = true;
+      const input = e.target;
+      if (input.dataset.f?.endsWith("price")) {
+        const tail = input.value.length-input.selectionStart;
+        const digits = input.value.replace(/\D/g,"");
+        input.value = digits ? cfgNum(Number(digits)) || "0" : "";
+        const pos = Math.max(0,input.value.length-tail);
+        input.setSelectionRange(pos,pos);
+      }
+      const el = input.closest("[data-id]");
+      if (el) {
+        refresh(el);
+        const g = group(el);
+        if (input.dataset.f==="price" && ["glass","housing"].includes(g)) {
+          form.querySelectorAll('[data-car][data-f="'+g+'_price"]').forEach(n=>n.placeholder=input.value);
+        }
+      }
+      if (input.type==="checkbox") count();
     };
-  }
-
-  async function saveStudioAdmin() {
-    if (S.busy) return;
-    const off = window.ZimmerOffline;
-    try {
-      const sup = off && off.workerSupports ? await off.workerSupports("biled_studio") : null;
-      if (sup && sup.ok === false) {
-        return toast("⚠️ Cloudflare'dagi Worker eski (" + sup.version + "). cloudflare-worker.js ni qayta qo'ying (2.1.0+).", 8000);
+    form.onclick = e => {
+      const btn = e.target.closest("[data-op]");
+      if (!btn || S.busy) return;
+      const op = btn.dataset.op;
+      let el = btn.closest("[data-id]");
+      if (op==="section" || op==="add") {
+        const box = op==="section" ? form.querySelector('[data-list="section"]') : btn.previousElementSibling;
+        const g = box.dataset.list;
+        const id = (g==="section"?"s_":"v_")+crypto.randomUUID().replace(/-/g,"");
+        box.insertAdjacentHTML("beforeend",card({group:g,id,name:"",price:0}));
+        el = box.lastElementChild;
+        el.open = true;
+        refresh(el);
+        get(el,"name").focus();
+      } else if (op==="remove") {
+        el.hidden = true;
+        undo.push(el);
+      } else {
+        const siblings = [...el.parentElement.children].filter(visible);
+        const other = siblings[siblings.indexOf(el)+(op==="up"?-1:1)];
+        if (!other) return;
+        if (op==="up") other.before(el);
+        else other.after(el);
+        el.scrollIntoView({block:"nearest"});
       }
-    } catch (_) {}
-
-    const D = cfgDefaults();
-    const edits = {};
-    document.querySelectorAll("#cfa-form [data-row]").forEach((el) => {
-      const k = el.dataset.row;
-      const f = el.dataset.f;
-      edits[k] = edits[k] || {};
-      if (f === "is_active") edits[k][f] = el.checked ? 1 : 0;
-      else if (f === "price") edits[k][f] = parseNum(el.value);
-      else edits[k][f] = String(el.value || "").trim();
-    });
-    for (const k of Object.keys(edits)) {
-      const e = edits[k];
-      if (e.name != null && e.name.length < 2) return toast("Nomi juda qisqa: " + (D[k] ? D[k].name : k));
-      if (e.price == null) return toast("Narxni kiriting: " + (e.name || k));
-    }
-
-    const writes = [];
-    const STR = ["name", "size", "kelvin", "lumen", "warranty", "badge", "description"];
-    Object.keys(edits).forEach((k) => {
-      const cur = cfgRow(k);
-      const e = edits[k];
-      const changed = Object.keys(e).some((f) => String(cur[f] == null ? "" : cur[f]) !== String(e[f] == null ? "" : e[f]));
-      if (!changed) return;
-      const base = D[k] || {};
-      // Maydonlar Worker `CATALOG_WRITE_FIELDS.configurator` bilan MOS
-      const rec = {
-        _key: k,
-        group: base.group,
-        code: base.code,
-        sort: Number(base.sort) || 0,
-        price: e.price,
-        is_active: e.is_active == null ? 1 : e.is_active,
-        updatedAt: Date.now(),
-        source: "miniapp",
-      };
-      STR.forEach((f) => {
-        if (e[f] !== undefined) rec[f] = e[f];
-        else if (cur[f] != null && base[f] !== undefined) rec[f] = String(cur[f]);
-      });
-      writes.push(["put", CFG_P + "/" + k, rec]);
-    });
-
-    const carWrites = {};
-    document.querySelectorAll("#cfa-form [data-car]").forEach((el) => {
-      const key = el.dataset.car;
-      const f = el.dataset.f;
-      const v = parseNum(el.value) || null;
-      const car = (S.cfgCars || []).find((c) => c.key === key);
-      const cur = car ? car[f] || null : null;
-      if (v !== cur) carWrites[key] = Object.assign(carWrites[key] || {}, { [f]: v });
-    });
-    Object.keys(carWrites).forEach((key) => {
-      writes.push(["patch", CARS_P + "/" + key, Object.assign(carWrites[key], { updatedAt: Date.now() })]);
-    });
-
-    if (!writes.length) return toast("O'zgarish yo'q");
-    S.busy = true;
-    const btn = $("cfa-save");
-    let done = 0;
-    try {
-      for (const [method, path, value] of writes) {
-        if (btn) btn.textContent = "Saqlanmoqda… " + (done + 1) + "/" + writes.length;
-        await (method === "put" ? fb().put(path, value) : fb().patch(path, value));
-        done++;
+      dirty = true;
+      count();
+      haptic();
+    };
+    $("cfx-undo").onclick = () => {
+      const el = undo.pop();
+      if (el) { el.hidden = false; el.scrollIntoView({block:"nearest"}); }
+      count();
+    };
+    $("cfa-car-q").oninput = e => {
+      const q = e.target.value.trim().toLowerCase();
+      form.querySelectorAll(".cfa-car[data-name]").forEach(el => el.classList.toggle("hidden",!el.dataset.name.includes(q)));
+      e.stopPropagation();
+    };
+    $("cfa-cancel").onclick = () => {
+      if (form.allowLeave()) renderMenu();
+    };
+    function readRows() {
+      const edits = {};
+      for (const el of cards()) {
+        const r = {group:group(el),price:0,sort:Object.keys(edits).length};
+        for (const input of el.querySelectorAll("[data-f]")) {
+          if (input.closest("[data-id]")!==el) continue;
+          const k = input.dataset.f;
+          r[k] = ["checkbox","radio"].includes(input.type) ? Number(input.checked) :
+            k==="price" ? (input.value ? Number(input.value.replaceAll(" ","")) : NaN) : input.value.trim();
+        }
+        if (!r.name || !Number.isSafeInteger(r.price) || r.price>1e11) {
+          for (let p=el;p;p=p.parentElement.closest("details")) p.open=true;
+          get(el,!r.name?"name":"price").focus();
+          return toast("Nom va narxni tekshiring");
+        }
+        edits[el.dataset.id] = r;
       }
-      haptic("ok");
-      freshenCars();
-      if (app().state) app().state.studio = null; // mijoz oynasi yangidan o'qisin
-      toast("✅ Saqlandi · " + done + " ta o'zgarish");
-      S.busy = false;
-      await openStudioAdmin();
-    } catch (err) {
-      toast((err && err.message) || "Saqlanmadi" + (done ? " (" + done + " tasi saqlandi)" : ""));
-      if (btn) btn.textContent = "💾 Saqlash";
-    } finally {
-      S.busy = false;
+      return edits;
     }
+    // During rolling deployment, the old Worker can only edit legacy fields.
+    // Never drop unsupported changes or publish part of a new section.
+    const baseline = readRows();
+    async function saveLegacy(edits) {
+      const unsupported = Error("Yangi xizmat va ranglarni saqlash uchun Worker 2.6.0 kerak. O‘zgarishlar saqlanmadi.");
+      if (catalog.revision || !baseline || Object.keys(edits).length!==Object.keys(baseline).length) throw unsupported;
+      const changes = [];
+      for (const [id,row] of Object.entries(edits)) {
+        const old = baseline[id];
+        if (!old) throw unsupported;
+        const patch = {};
+        for (const key of Object.keys(row)) {
+          if (row[key]===old[key]) continue;
+          if (!Object.hasOwn(ZimmerOffline.STUDIO_DEFAULTS,id) ||
+            !["price","name","is_active","size","kelvin","lumen","badge","warranty","description"].includes(key)) throw unsupported;
+          patch[key]=row[key];
+        }
+        if (Object.keys(patch).length) changes.push([id,patch]);
+      }
+      for (const [id,patch] of changes) {
+        await fb().patch(CFG_P+"/"+id,{...patch,updatedAt:Date.now()});
+        Object.assign(baseline[id],patch);
+      }
+    }
+    save.onclick = async () => {
+      if (S.busy) return;
+      const edits = readRows(), patches = new Map();
+      if (!edits) return;
+      for (const input of form.querySelectorAll("[data-car]")) {
+        const {car:key,f} = input.dataset;
+        const v = Number(input.value.replaceAll(" ","")) || null;
+        if (v>1e11) return toast("Mashina narxini tekshiring");
+        if (v!==(cars.find(c=>c.key===key)?.[f] || null))
+          patches.set(key,{...patches.get(key),[f]:v});
+      }
+      if (!dirty && !patches.size) return toast("O‘zgarish yo‘q");
+      S.busy = true;
+      form.inert = true;
+      save.disabled = $("cfx-undo").disabled = true;
+      save.textContent = "Saqlanmoqda…";
+      let saved = false;
+      try {
+        const sup = await ZimmerOffline.workerSupports("studio_catalog_v3");
+        if (sup?.ok === false) await saveLegacy(edits);
+        else {
+          const res = await fb().saveStudio({revision:catalog.revision,rows:edits});
+          catalog.revision = res.revision;
+        }
+        saved = true;
+        if (app().state) app().state.studio = null;
+        for (const [key,patch] of patches) {
+          await fb().patch(CARS_P+"/"+key,{...patch,updatedAt:Date.now()});
+          Object.assign(cars.find(c=>c.key===key),patch);
+          freshenCars();
+        }
+        $("cfx-warning")?.remove();
+        dirty = false;
+        undo.length = 0;
+        form.querySelectorAll("[data-id][hidden]").forEach(el=>el.remove());
+        count();
+        haptic("ok");
+        toast("Konfigurator saqlandi");
+      } catch (err) {
+        toast((saved?"Katalog saqlandi. Mashina narxlarini qayta saqlang. ":"")+(err.message||"Saqlanmadi"));
+      } finally {
+        S.busy = form.inert = save.disabled = false;
+        if ($("cfx-undo")) $("cfx-undo").disabled = false;
+        save.textContent = "Saqlash";
+      }
+    };
   }
 
   /* ==================================================================
@@ -5732,6 +5779,7 @@ window.ZimmerShop = (function () {
   }
 
   function back() {
+    if (S.view==="studio" && $("cfa-form")?.allowLeave?.() === false) return true;
     /* Xizmatlar oynasi ochiq bo'lsa — avval uning ichki qadami
        (forma -> ro'yxat), keyin ZimmerShop menyusiga. */
     if (adm() && adm().isActive && adm().isActive()) {
@@ -5794,6 +5842,7 @@ window.ZimmerShop = (function () {
     return false;
   }
   function reload() {
+    if (S.view==="studio" && $("cfa-form")?.allowLeave?.() === false) return;
     if (adm() && adm().isActive && adm().isActive()) return adm().embedReload();
     if (stories() && stories().isActive()) return stories().reload();
     if (crm() && crm().isActive()) return crm().reload();
