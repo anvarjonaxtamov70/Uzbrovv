@@ -875,10 +875,10 @@
   /* ==================================================================
      BI-LED STUDIO (3D konfigurator) — variantlar va narxlar
 
-     Manba: `zimmer/catalog/configurator/{qator}` (hammaga o'qiladi).
+     Manba: `zimmer/catalog/configurator/_studio` (hammaga o'qiladi).
+     Birinchi saqlashgacha eski qatorlar va standartlar ishlaydi.
      Admin panelda «Bi-LED konfigurator» bo'limi shu yerga yozadi.
-     Bazada qator bo'lmasa — quyidagi STANDART qiymat ishlatiladi, ya'ni
-     konfigurator admin hech narsa kiritmasdan ham ishlaydi.
+     Saqlangandan keyin o‘chirilgan qatorlar qayta tiklanmaydi.
 
      DIQQAT: `cloudflare-worker.js` dagi `STUDIO_DEFAULTS` bilan AYNAN
      bir xil bo'lishi SHART — buyurtma narxini Worker shu jadvaldan qayta
@@ -964,8 +964,19 @@
         raw[k].id = k;
       });
     }
+    const snapshot = node && node._studio;
+    if (snapshot && snapshot.rows) {
+      raw = Object.fromEntries(Object.entries(snapshot.rows).map(([id,r]) => [id, {...r,id}]));
+    } else {
+      raw.finish_chrome = {id:"finish_chrome",group:"finish",code:"chrome",hex:"#f2f4f7",name:"Xrom",sort:1,price:0};
+      raw.finish_black = {id:"finish_black",group:"finish",code:"black",hex:"#0a0a0b",name:"Qora",sort:2,price:0};
+      STUDIO_GLOWS.forEach(([hex,name],i) => {
+        const id = "glow_" + i;
+        raw[id] = {id,group:"glow",name,hex,sort:i,price:0};
+      });
+    }
     var on = function (r) {
-      return !r.deleted && r.is_active !== 0 && r.is_active !== false;
+      return r && !r.deleted && r.is_active !== 0 && r.is_active !== false;
     };
     var group = function (g) {
       return Object.keys(raw)
@@ -988,9 +999,10 @@
       rings: group("ring"),
       glass: on(raw.glass) ? raw.glass : null,
       housing: on(raw.housing) ? raw.housing : null,
-      glows: STUDIO_GLOWS.map(function (g) {
-        return { hex: g[0], name: g[1] };
-      }),
+      revision: snapshot?.revision || 0,
+      sections: group("section").map(r => ({...r, options:group(r.id)})).filter(s => s.options.length),
+      glows: group("glow"),
+      finishes: group("finish"),
       raw: raw,
     };
   }
@@ -1012,7 +1024,7 @@
   function studioCarPrice(kind, car, cfg) {
     var own = car ? Number(car[kind + "_price"]) : 0;
     if (own > 0) return own;
-    var row = cfg && cfg[kind];
+    var row = cfg && (cfg[kind] || cfg.raw?.[kind]);
     return row ? Number(row.price) || 0 : 0;
   }
 
@@ -1379,7 +1391,7 @@
    *  `catalog/configurator` + mashina narxidan qayta hisoblaydi.
    *  Eski Worker bu shaklni bilmaydi — avval feature tekshiriladi. */
   async function createStudioOrder(payload) {
-    await ensureWorkerFeature("biled_studio");
+    await ensureWorkerFeature(payload.studio.revision ? "studio_catalog_v3" : "biled_studio");
     var attempt = attemptFor(BILED_ATTEMPT_STORE, "bl_", payload);
     var body = Object.assign({}, payload || {}, { client_key: attempt.key });
     var result = await callWorker("/biled-order", body);

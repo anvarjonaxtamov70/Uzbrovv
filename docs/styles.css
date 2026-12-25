@@ -13642,3 +13642,60 @@ html.lite .rv-ib, html.lite .rv-tools, html.lite .rv-act { -webkit-backdrop-filt
    pasti kesilardi). Absolyut markazlash — foiz endi aniq balandlikdan. */
 .iv-stage { display: block; }
 #iv-img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+
+/* Studio · use the shop's current accent and surfaces. */
+#cfa-form { gap: 10px; }
+#cfa-form [hidden], #cfx-undo[hidden], #cfa-form [data-list]:empty { display:none; }
+.cfx-hero, .cfx-group, .cfx-card {
+  border: 1px solid rgb(150 160 180 / .18);
+  background: var(--surface-2); border-radius: 20px; min-width: 0;
+}
+.cfx-hero { padding: 18px; background: var(--accent-soft), var(--surface-2); }
+.cfx-hero small { font-size: 11px; font-weight: 750; letter-spacing: .15em; color: var(--accent-l1); }
+.cfx-hero b { display:block; font-size:23px; letter-spacing:-.04em; margin:6px 0; }
+.cfx-hero span, .cfx-card summary small { display:block; font-size:13px; line-height:1.45; color:var(--muted); }
+#cfa-form summary { display:flex; align-items:center; padding:16px; gap:10px; font-weight:650; cursor:pointer; }
+#cfa-form summary::-webkit-details-marker { display:none; }
+#cfa-form summary::after {
+  content:""; width:7px; height:7px; flex:none; margin:0 3px 3px auto;
+  border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+#cfa-form details[open] > summary::after { transform:rotate(225deg); margin-bottom:-3px; }
+#cfa-form .cfx-card > summary { padding:13px 12px; font-size:14px; }
+.cfx-card summary span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.cfx-card summary i { width:11px; height:11px; border-radius:50%; box-shadow:0 0 0 3px rgb(128 128 128 / .14); }
+.cfx-card summary strong { color:var(--accent-l1); font-size:13px; font-variant-numeric:tabular-nums; max-width:45%; }
+.cfx-card summary small { font-size:12px; font-weight:500; margin-top:2px; }
+.cfx-card { border-radius:16px; background:rgb(128 128 128 / .055); }
+.cfx-card[open] { border-color:var(--accent-glow); }
+.cfx-edit { padding:0 10px 12px; }
+#cfa-form [data-list] { display:grid; gap:8px; grid-template-columns:minmax(0,1fr); }
+.cfx-group > [data-list] { margin:0 10px 12px; }
+#cfa-form .admin-input { width:100%; min-width:0; box-sizing:border-box; }
+#cfa-form .cfx-edit .admin-input { font-size:16px; padding:10px 8px; }
+#cfa-form input[type=color] { height:44px; padding:4px; }
+.cfx-tools, .cfx-toggle { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.cfx-toggle { justify-content:space-between; font-size:13px; font-weight:600; margin:12px 0; }
+.cfx-tools { margin:4px 0; }
+.cfx-tools .cfx-toggle { margin-right:auto; }
+#cfa-form [data-op] {
+  width:100%; min-height:44px; border:0; border-radius:13px; margin-top:10px;
+  font:inherit; font-size:14px; font-weight:650; color:var(--accent-l1); background:var(--accent-soft);
+}
+#cfa-form [data-op=section] { background:var(--accent-grad); color:var(--accent-ink); margin-top:16px; }
+#cfa-form .cfx-group > button { margin:0 10px 10px; width:calc(100% - 20px); }
+#cfa-form .cfx-tools button { width:auto; padding:0 10px; min-width:40px; margin:0; }
+#cfa-form [data-op=remove] { color:#fa6868; background:rgb(240 60 60 / .10); }
+#cfa-form + .shop-footer {
+  position:sticky; bottom:0; padding:10px 0 calc(10px + var(--safe-b)); background:var(--bg);
+  display:flex; flex-direction:row; flex-wrap:wrap; z-index:3;
+}
+#cfa-form + .shop-footer .btn { flex:1; font-size:14px; padding:12px 8px; min-width:0; }
+.st-tab b { max-width:145px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-item-tx, .st-sw, .st-ring, .st-head, .st-rc span { min-width:0; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:no-preference) {
+  #cfa-form summary::after, #cfa-form [data-op] { transition:transform .18s var(--silk); }
+  #cfa-form [data-op]:active { transform:scale(.97); }
+  .cfx-card[open] > .cfx-edit { animation:cfx-expand .2s var(--silk); }
+  @keyframes cfx-expand { from { transform:translateY(-4px); opacity:.75; } }
+}
